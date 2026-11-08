@@ -68,6 +68,7 @@ function ListView() {
                     </li>
                 ))}
             </ul>
+            {shown.length === 0 && <p className="empty">No Pokémon match “{search}”.</p>}
         </div>
     );
 }

@@ -12,7 +12,7 @@ function DetailView() {
     const [shinyId, setShinyId] = useState<number | null>(null);
 
     if (!pokemon) {
-        return <p>Loading...</p>;
+        return <p className="empty">No Pokémon found for “{id}”. <Link to="/">Back to the list</Link></p>;
     }
 
     const shiny = shinyId === pokemon.id;

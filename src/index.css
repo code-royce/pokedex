@@ -1,6 +1,7 @@
 /* Color Palette */
 :root {
     --charcoal:  #1E1F24;
+    --mid-gray:  #6B6E78;
     --off-white: #F4F4F6;
     --poke-red:  #E3350D;
     --white:     #FFFFFF;
@@ -11,6 +12,7 @@
     --card: var(--white);
     --header-bg: var(--poke-red);
     --header-txt: var(--white);
+    --muted: var(--mid-gray);
     --txt: var(--charcoal);
 
     --std-pad: 20px;
@@ -77,6 +79,12 @@ select {
 
 button {
     cursor: pointer;
+}
+
+/* Empty States */
+.empty {
+    color: var(--muted);
+    text-align: center;
 }
 
 /* List View */
