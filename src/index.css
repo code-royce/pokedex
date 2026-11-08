@@ -235,15 +235,28 @@ button {
     }
 }
 
-/* Evolution lines scroll sideways when they don't fit. */
-.line {
+/* Evolution lineup: one row on shared ground, scrolling sideways. */
+.lineup {
+    --ground: 2em;
+    --stage: min(55vh, 440px);
     align-items: flex-end;
-    border-bottom: 1px solid color-mix(in srgb, var(--txt) 10%, transparent);
+    background: linear-gradient(
+        to top,
+        transparent var(--ground),
+        color-mix(in srgb, var(--txt) 25%, transparent) var(--ground) calc(var(--ground) + 2px),
+        transparent calc(var(--ground) + 2px)
+    ) local;
     display: flex;
-    gap: 12px;
+    gap: 48px;
     overflow-x: auto;
-    padding: var(--std-pad) 4px 12px;
-    scroll-snap-type: x proximity;
+    padding: var(--std-pad) var(--std-pad) 4px;
+}
+
+.family {
+    align-items: flex-end;
+    display: flex;
+    flex: none;
+    gap: 8px;
 }
 
 .member {
@@ -251,18 +264,17 @@ button {
     display: flex;
     flex: none;
     flex-direction: column;
-    font-size: 0.8rem;
-    gap: 4px;
-    scroll-snap-align: start;
     text-decoration: none;
 
     img {
-        height: max(32px, calc(var(--scale) * 120px));
+        height: max(14px, calc(var(--scale) * var(--stage)));
         image-rendering: pixelated;
     }
 
-    small {
-        color: var(--muted);
+    span {
+        font-size: 0.75rem;
+        line-height: var(--ground);
+        white-space: nowrap;
     }
 }
 
@@ -274,14 +286,17 @@ button {
     }
 }
 
-.other-gen img {
-    opacity: 0.6;
+.other-gen {
+    color: var(--muted);
+
+    img {
+        opacity: 0.6;
+    }
 }
 
 .step {
-    align-self: center;
     color: var(--muted);
-    font-size: 1.5rem;
+    line-height: var(--ground);
 }
 
 /* Detail View */
