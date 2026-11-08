@@ -5,10 +5,13 @@ Possible upgrades and why.
 ## Next
 - **Guess the silhouette.** A game mode that shows a blacked-out sprite with four name choices, then reveals it with its cry. The silhouette is a CSS filter on sprites the app already has, so it needs no new data. It turns a reference app into something people play with.
 - **Build a team.** Pick up to six favorites, saved in the browser, with a strip showing which types the team covers and where it's weak. It's fun and actually useful, and it gives the app a reason to come back to. The biggest job here: it needs a type-matchup table and a new page.
+- **Compare Pokémon.** Pick two or more, from any generation, and see their stat bars overlaid. Now that every generation is loaded, cross-generation matchups are the interesting part.
 
 ## Later
-- **Evolution chains** on the detail page (Charmander → Charmeleon → Charizard), linked. Needs evolution data added to `scripts/fetch-pokemon.js`.
-- **Compare two Pokémon** side by side, with their stat bars overlaid.
+- **Evolution line on the detail page** (Charmander → Charmeleon → Charizard), linked. The data is already in `src/data/evolutions.json`.
+- **True-scale lineup.** Evolution lines are sized against the tallest in each row, so Magikarp and Gyarados read right. A toggle that sizes everything on one scale (Joltik next to Wailord) would be funnier but needs a sideways-scrolling page instead of rows.
+- **Forms.** Megas, regional forms (Alolan Vulpix) and Gigantamax are left out. They'd need a second pass over `/pokemon-form` and a way to show them without cluttering the lines.
+- **Tidier filters on phones.** The generation picker and 19 type chips push the gallery below the fold at 390px. Fold them into a "Filters" button on small screens.
 
 ## Before the rename
 - **Change `base` in `vite.config.ts`** from `'/mp2/'` to `'/pokedex/'` and update the Live link in the README. Otherwise the deployed page loads blank.

@@ -1,6 +1,6 @@
 # Pokédex
 
-A searchable, sortable Pokédex for the original 151. React and TypeScript, with data from [PokéAPI](https://pokeapi.co/).
+A searchable, sortable Pokédex. It opens on the original 151, and every generation through Gen 9 is a click away. React and TypeScript, with data from [PokéAPI](https://pokeapi.co/).
 
 **Live:** https://code-royce.github.io/mp2/
 
@@ -8,14 +8,15 @@ A searchable, sortable Pokédex for the original 151. React and TypeScript, with
 
 ## What's in it
 
+- **Generations:** pick Gen 1 through 9, or All, on the list and the gallery. Your choice sticks while you browse.
 - **List:** search as you type, and sort by number, name, height or weight in either direction.
-- **Gallery:** animated sprites, filtered by one or more types (match any or match all).
-- **Detail pages** at `/pokemon/:id` (or a name, like `/pokemon/pikachu`): types, base stats, abilities and the original Red/Blue Pokédex entry. Tap the picture to hear its cry and see the shiny form. Step through with the arrows, the arrow keys, or a swipe on phones.
-- **🎲** in the header jumps to a random Pokémon.
+- **Gallery:** animated sprites, filtered by one or more types (match any or match all). Switch to **Evolution lines** for one row per family, with each Pokémon sized by its real height. Family members from other generations show up too, faded and labeled (Onix's row includes Steelix from Gen 2).
+- **Detail pages** at `/pokemon/:id` (or a name, like `/pokemon/pikachu`): types, base stats, abilities and the original Red/Blue Pokédex entry. Tap the picture to hear its cry and see the shiny form. Step through the whole National Dex with the arrows, the arrow keys, or a swipe on phones.
+- **🎲** in the header jumps to a random Pokémon from the chosen generation.
 
 ## Data
 
-The data is saved from PokéAPI into `src/pokemon.json` by `scripts/fetch-pokemon.js`, so the site loads instantly and makes no API calls. Images and cries still load from PokéAPI's GitHub. To refresh the data:
+`scripts/fetch-pokemon.js` saves every Pokémon from PokéAPI into `src/data`, one file per generation, plus the evolution chains. Gen 1 ships with the page so it opens instantly, and the other generations load the first time you pick them. The site makes no API calls. Images and cries still load from PokéAPI's GitHub. To refresh the data:
 
 ```
 npm run data
