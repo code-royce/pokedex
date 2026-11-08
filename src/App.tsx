@@ -2,12 +2,16 @@ import { BrowserRouter, NavLink, Route, Routes, useNavigate } from 'react-router
 import DetailView from './pages/DetailView';
 import GalleryView from './pages/GalleryView';
 import ListView from './pages/ListView';
-import { POKEMON_COUNT } from './pokemonAPI';
+import { generationRange, savedGeneration } from './pokemonAPI';
 
-// Jump to a random Pokémon.
+// Jump to a random Pokémon in the chosen generation.
 function SurpriseButton() {
     const navigate = useNavigate();
-    const surprise = () => navigate(`/pokemon/${Math.floor(Math.random() * POKEMON_COUNT) + 1}`);
+
+    function surprise() {
+        const [first, last] = generationRange(savedGeneration());
+        navigate(`/pokemon/${first + Math.floor(Math.random() * (last - first + 1))}`);
+    }
 
     return <button className="surprise" onClick={surprise} aria-label="Random Pokémon">🎲</button>;
 }

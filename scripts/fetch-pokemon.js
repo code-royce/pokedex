@@ -1,9 +1,8 @@
 import axios from 'axios';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
-// Saves the first 151 Pokémon from PokéAPI to src/pokemon.json.
+// Saves every Pokémon from PokéAPI to src/data, one file per generation, plus evolution chains.
 const api = axios.create({ baseURL: 'https://pokeapi.co/api/v2' });
-const COUNT = 151;
 
 const STAT_LABELS = {
     'hp': 'HP',
@@ -14,37 +13,85 @@ const STAT_LABELS = {
     'speed': 'Speed',
 };
 
+async function get(url, tries = 3) {
+    try {
+        return (await api.get(url)).data;
+    } catch (error) {
+        if (tries > 1) return get(url, tries - 1);
+        throw error;
+    }
+}
+
+// A few requests at a time, to go easy on PokéAPI.
+async function mapLimit(items, limit, fn) {
+    const results = [];
+    let next = 0;
+    async function worker() {
+        while (next < items.length) {
+            const i = next++;
+            results[i] = await fn(items[i]);
+        }
+    }
+    await Promise.all(Array.from({ length: limit }, worker));
+    return results;
+}
+
+const idFromUrl = url => Number(url.split('/').at(-2));
+
 async function getPokemon(id) {
-    const [{ data: pokemon }, { data: species }] = await Promise.all([
-        api.get(`/pokemon/${id}`),
-        api.get(`/pokemon-species/${id}`),
+    const [pokemon, species] = await Promise.all([
+        get(`/pokemon/${id}`),
+        get(`/pokemon-species/${id}`),
     ]);
 
     const english = species.flavor_text_entries.filter(e => e.language.name === 'en');
     const entry = english.find(e => e.version.name === 'red') ?? english[0];
+    const { other, versions } = pokemon.sprites;
 
     return {
         id: pokemon.id,
         name: species.names.find(n => n.language.name === 'en').name,
+        generation: idFromUrl(species.generation.url),
+        chain: idFromUrl(species.evolution_chain.url),
         types: pokemon.types.map(t => t.type.name),
         height: pokemon.height,
         weight: pokemon.weight,
         abilities: pokemon.abilities.map(a => a.ability.name.replace('-', ' ')),
         stats: pokemon.stats.map(s => ({ label: STAT_LABELS[s.stat.name], value: s.base_stat })),
-        entry: entry.flavor_text.replace(/\s+/g, ' '),
-        cry: pokemon.cries.latest,
+        entry: entry?.flavor_text.replace(/\s+/g, ' ') ?? '',
+        cry: pokemon.cries.latest ?? pokemon.cries.legacy ?? '',
         sprites: {
-            artwork: pokemon.sprites.other['official-artwork'].front_default,
-            animated: pokemon.sprites.other.showdown.front_default,
-            shiny: pokemon.sprites.other.showdown.front_shiny,
-            pixel: pokemon.sprites.versions['generation-i']['red-blue'].front_transparent,
+            artwork: other['official-artwork'].front_default,
+            animated: other.showdown.front_default ?? other['official-artwork'].front_default,
+            shiny: other.showdown.front_shiny ?? other['official-artwork'].front_shiny,
+            pixel: versions['generation-i']['red-blue'].front_transparent ?? pokemon.sprites.front_default,
         },
     };
 }
 
-const ids = Array.from({ length: COUNT }, (_, i) => i + 1);
-const pokemon = await Promise.all(ids.map(getPokemon));
+// Evolution stages in order, e.g. [[133], [134, 135, 136, ...]] for Eevee.
+function stages(link, depth = 0, result = []) {
+    (result[depth] ??= []).push(idFromUrl(link.species.url));
+    link.evolves_to.forEach(next => stages(next, depth + 1, result));
+    return result;
+}
 
-// One Pokémon per line keeps diffs readable.
-writeFileSync('src/pokemon.json', `[\n${pokemon.map(p => JSON.stringify(p)).join(',\n')}\n]\n`);
-console.log(`Saved ${pokemon.length} Pokémon.`);
+const { count } = await get('/pokemon-species?limit=1');
+const ids = Array.from({ length: count }, (_, i) => i + 1);
+const pokemon = await mapLimit(ids, 20, getPokemon);
+
+const chainIds = [...new Set(pokemon.map(p => p.chain))];
+const chains = await mapLimit(chainIds, 20, async id => stages((await get(`/evolution-chain/${id}`)).chain));
+
+// One item per line keeps diffs readable.
+const lines = items => `[\n${items.map(item => JSON.stringify(item)).join(',\n')}\n]\n`;
+
+rmSync('src/data', { recursive: true, force: true });
+mkdirSync('src/data');
+const generations = Math.max(...pokemon.map(p => p.generation));
+for (let gen = 1; gen <= generations; gen++) {
+    const members = pokemon.filter(p => p.generation === gen).map(({ chain, ...rest }) => rest);
+    writeFileSync(`src/data/gen-${gen}.json`, lines(members));
+}
+writeFileSync('src/data/evolutions.json', lines(chains.sort((a, b) => a[0][0] - b[0][0])));
+console.log(`Saved ${pokemon.length} Pokémon in ${generations} generations and ${chains.length} evolution lines.`);

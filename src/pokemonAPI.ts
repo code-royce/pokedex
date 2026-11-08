@@ -1,10 +1,13 @@
-import data from './pokemon.json';
+import { useEffect, useState } from 'react';
+import evolutions from './data/evolutions.json';
+import gen1 from './data/gen-1.json';
 
 // Saved from PokéAPI by `npm run data`.
 export interface Pokemon {
     abilities: string[];
     cry: string;
     entry: string;
+    generation: number;
     height: number;
     id: number;
     name: string;
@@ -14,14 +17,94 @@ export interface Pokemon {
     weight: number;
 }
 
-export const allPokemon: Pokemon[] = data;
+// Evolution stages, e.g. [[133], [134, 135, 136, ...]] for Eevee.
+export const EVOLUTION_LINES: number[][][] = evolutions;
 
-export const POKEMON_COUNT = allPokemon.length;
+// First id in each generation. 0 means all of them.
+const GENERATION_STARTS = [1, 152, 252, 387, 494, 650, 722, 810, 906];
+export const GENERATIONS = GENERATION_STARTS.map((_, i) => i + 1);
+export const ALL = 0;
+export const TOTAL = 1025;
 
-// Find one Pokémon by id or name.
-export function findPokemon(id = ''): Pokemon | undefined {
-    return allPokemon.find(pokemon =>
-        String(pokemon.id) === id
+// Gen 1 ships with the page; the rest load on first use.
+const files = import.meta.glob<{ default: Pokemon[] }>(['./data/gen-*.json', '!./data/gen-1.json']);
+const loaded = new Map<number, Pokemon[]>([[1, gen1]]);
+
+export function generationOf(id: number): number {
+    return GENERATION_STARTS.findLastIndex(start => id >= start) + 1;
+}
+
+export function generationRange(gen: number): [number, number] {
+    if (gen === ALL) {
+        return [1, TOTAL];
+    }
+    return [GENERATION_STARTS[gen - 1], (GENERATION_STARTS[gen] ?? TOTAL + 1) - 1];
+}
+
+function cached(gen: number): Pokemon[] | undefined {
+    if (gen !== ALL) {
+        return loaded.get(gen);
+    }
+    if (GENERATIONS.every(g => loaded.has(g))) {
+        return GENERATIONS.flatMap(g => loaded.get(g)!);
+    }
+}
+
+async function load(gen: number): Promise<Pokemon[]> {
+    if (gen === ALL) {
+        await Promise.all(GENERATIONS.map(load));
+    } else if (!loaded.has(gen)) {
+        loaded.set(gen, (await files[`./data/gen-${gen}.json`]()).default);
+    }
+    return cached(gen)!;
+}
+
+// Every Pokémon in a generation, or undefined while it loads.
+export function usePokemonList(gen: number): Pokemon[] | undefined {
+    const [result, setResult] = useState<{ gen: number; list: Pokemon[] }>();
+
+    useEffect(() => {
+        let current = true;
+        load(gen).then(list => {
+            if (current) {
+                setResult({ gen, list });
+            }
+        });
+        return () => { current = false; };
+    }, [gen]);
+
+    return result?.gen === gen ? result.list : cached(gen);
+}
+
+// One Pokémon by id or name. null once it's known not to exist.
+export function usePokemon(id = ''): Pokemon | null | undefined {
+    const number = Number(id);
+    const gen = number ? generationOf(number) : ALL;
+    const list = usePokemonList(gen);
+
+    if (!list) {
+        return undefined;
+    }
+    return list.find(pokemon =>
+        pokemon.id === number
         || pokemon.name.toLowerCase() === id.toLowerCase()
-    );
+    ) ?? null;
+}
+
+// State kept for the visit, so it survives a trip to a detail page.
+export function useVisitState<T>(key: string, initial: T): [T, (value: T) => void] {
+    const [value, setValue] = useState<T>(() => JSON.parse(sessionStorage.getItem(key) ?? 'null') ?? initial);
+
+    function save(next: T) {
+        sessionStorage.setItem(key, JSON.stringify(next));
+        setValue(next);
+    }
+
+    return [value, save];
+}
+
+export const useGeneration = () => useVisitState('gen', 1);
+
+export function savedGeneration(): number {
+    return JSON.parse(sessionStorage.getItem('gen') ?? '1');
 }

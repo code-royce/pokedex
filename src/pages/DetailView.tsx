@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { findPokemon, POKEMON_COUNT } from '../pokemonAPI';
+import { TOTAL, usePokemon } from '../pokemonAPI';
 
 // Highest possible base stat.
 const MAX_STAT = 255;
@@ -10,20 +10,20 @@ function DetailView() {
     // Read the id from the /pokemon/:id route.
     const { id } = useParams();
     const navigate = useNavigate();
-    const pokemon = findPokemon(id);
+    const pokemon = usePokemon(id);
 
     // Shiny resets on the next Pokémon.
     const [shinyId, setShinyId] = useState<number | null>(null);
     const touchX = useRef(0);
 
-    // Cycle through from beginning to end of list.
-    const current = pokemon?.id ?? 1;
+    // Cycle through from beginning to end of the National Dex.
+    const current = pokemon?.id ?? (Number(id) || 1);
     let prevId = current - 1;
     let nextId = current + 1;
     if (prevId === 0) {
-        prevId = POKEMON_COUNT;
+        prevId = TOTAL;
     }
-    if (nextId === POKEMON_COUNT + 1) {
+    if (nextId === TOTAL + 1) {
         nextId = 1;
     }
 
@@ -42,6 +42,10 @@ function DetailView() {
         return () => { document.title = 'Pokédex'; };
     }, [pokemon]);
 
+    if (pokemon === undefined) {
+        return <p>Loading...</p>;
+    }
+
     if (!pokemon) {
         return <p className="empty">No Pokémon found for “{id}”. <Link to="/">Back to the list</Link></p>;
     }
@@ -52,7 +56,9 @@ function DetailView() {
     // Switch between the two images and play the cry on every click.
     const handleImageClick = () => {
         setShinyId(shiny ? null : pokemon.id);
-        new Audio(pokemon.cry).play();
+        if (pokemon.cry) {
+            new Audio(pokemon.cry).play();
+        }
     };
 
     // Swipe left or right on phones.

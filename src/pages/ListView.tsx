@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { allPokemon } from '../pokemonAPI';
+import GenerationPicker from '../components/GenerationPicker';
+import { useGeneration, usePokemonList } from '../pokemonAPI';
 
-// List of the first 151 Pokémon.
+// List of one generation, or all of them.
 function ListView() {
+    const [gen, setGen] = useGeneration();
+    const pokemonList = usePokemonList(gen);
+
     // Typed in the search box.
     const [search, setSearch] = useState('');
 
@@ -12,7 +16,7 @@ function ListView() {
     const [ascending, setAscending] = useState(true);
 
     // Keep Pokémon whose name contains the search text.
-    const shown = allPokemon.filter(pokemon =>
+    const shown = (pokemonList ?? []).filter(pokemon =>
         pokemon.name.toLowerCase().includes(search.toLowerCase())
         || String(pokemon.id) === search
     );
@@ -35,6 +39,7 @@ function ListView() {
 
     return (
         <div>
+            <GenerationPicker gen={gen} onChange={setGen} />
             <input
                 className="search"
                 value={search}
@@ -68,7 +73,8 @@ function ListView() {
                     </li>
                 ))}
             </ul>
-            {shown.length === 0 && <p className="empty">No Pokémon match “{search}”.</p>}
+            {!pokemonList && <p>Loading...</p>}
+            {pokemonList && shown.length === 0 && <p className="empty">No Pokémon match “{search}”.</p>}
         </div>
     );
 }

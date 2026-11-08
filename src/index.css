@@ -8,6 +8,7 @@
 
     /* Type Colors */
     --bug:      #A6B91A;
+    --dark:     #705746;
     --dragon:   #6F35FC;
     --electric: #F7D02C;
     --fairy:    #D685AD;
@@ -113,6 +114,32 @@ button {
     cursor: pointer;
 }
 
+/* Generation Picker */
+.generations {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: var(--std-pad);
+
+    span {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-right: 4px;
+    }
+
+    button {
+        min-width: 2.25rem;
+        padding: 4px 8px;
+    }
+
+    button.active {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: var(--white);
+    }
+}
+
 /* Empty States */
 .empty {
     color: var(--muted);
@@ -206,6 +233,55 @@ button {
     40% {
         transform: translateY(-12px);
     }
+}
+
+/* Evolution lines scroll sideways when they don't fit. */
+.line {
+    align-items: flex-end;
+    border-bottom: 1px solid color-mix(in srgb, var(--txt) 10%, transparent);
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: var(--std-pad) 4px 12px;
+    scroll-snap-type: x proximity;
+}
+
+.member {
+    align-items: center;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    font-size: 0.8rem;
+    gap: 4px;
+    scroll-snap-align: start;
+    text-decoration: none;
+
+    img {
+        height: max(32px, calc(var(--scale) * 120px));
+        image-rendering: pixelated;
+    }
+
+    small {
+        color: var(--muted);
+    }
+}
+
+.member:hover {
+    color: var(--accent);
+
+    img {
+        animation: hop 0.4s ease-out;
+    }
+}
+
+.other-gen img {
+    opacity: 0.6;
+}
+
+.step {
+    align-self: center;
+    color: var(--muted);
+    font-size: 1.5rem;
 }
 
 /* Detail View */
@@ -343,6 +419,7 @@ button {
 @media (prefers-reduced-motion: reduce) {
     .bar,
     .gallery a:hover img,
+    .member:hover img,
     .shiny {
         animation: none;
         transition: none;
