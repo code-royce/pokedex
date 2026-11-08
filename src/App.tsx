@@ -1,7 +1,16 @@
-import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import DetailView from './pages/DetailView';
 import GalleryView from './pages/GalleryView';
 import ListView from './pages/ListView';
+import { POKEMON_COUNT } from './pokemonAPI';
+
+// Jump to a random Pokémon.
+function SurpriseButton() {
+    const navigate = useNavigate();
+    const surprise = () => navigate(`/pokemon/${Math.floor(Math.random() * POKEMON_COUNT) + 1}`);
+
+    return <button className="surprise" onClick={surprise} aria-label="Random Pokémon">🎲</button>;
+}
 
 function App() {
     return (
@@ -14,6 +23,7 @@ function App() {
                 <nav>
                     <NavLink to="/" end>List</NavLink>
                     <NavLink to="/gallery">Gallery</NavLink>
+                    <SurpriseButton />
                 </nav>
             </header>
 

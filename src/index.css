@@ -75,8 +75,21 @@ header {
 }
 
 nav {
+    align-items: center;
     display: flex;
     gap: var(--std-pad);
+}
+
+.surprise {
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    padding: 0;
+    transition: transform 0.3s ease;
+}
+
+.surprise:hover {
+    transform: rotate(180deg);
 }
 
 main {
@@ -147,10 +160,27 @@ button {
 
     label {
         background-color: var(--card);
+        border: 2px solid color-mix(in srgb, var(--type) 60%, var(--card));
         border-radius: 999px;
+        cursor: pointer;
         padding: 4px 12px;
         text-transform: capitalize;
     }
+
+    label:has(input:checked) {
+        background-color: color-mix(in srgb, var(--type) 35%, var(--card));
+        border-color: var(--type);
+    }
+
+    input {
+        accent-color: var(--type);
+    }
+}
+
+.count {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
 }
 
 /* Three columns so the starter evolutions line up in rows. */
@@ -165,6 +195,16 @@ button {
 
     img {
         max-width: 100%;
+    }
+
+    a:hover img {
+        animation: hop 0.4s ease-out;
+    }
+}
+
+@keyframes hop {
+    40% {
+        transform: translateY(-12px);
     }
 }
 
@@ -302,8 +342,13 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
     .bar,
+    .gallery a:hover img,
     .shiny {
         animation: none;
         transition: none;
+    }
+
+    .surprise:hover {
+        transform: none;
     }
 }

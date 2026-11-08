@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { allPokemon } from '../pokemonAPI';
 
@@ -31,7 +31,7 @@ function GalleryView() {
         }
     }
 
-    // Show all if nothing chekcked.
+    // Show all if nothing checked.
     // Otherwise keep Pokémon with any (or all) checked types.
     let shown = allPokemon;
     if (selectedTypes.length > 0) {
@@ -46,7 +46,7 @@ function GalleryView() {
         <div>
             <div className="type-filters">
                 {allTypes.map(type => (
-                    <label key={type}>
+                    <label key={type} style={{ '--type': `var(--${type})` } as CSSProperties}>
                         <input
                             type="checkbox"
                             checked={selectedTypes.includes(type)}
@@ -59,6 +59,8 @@ function GalleryView() {
                     {matchAll ? 'Match all' : 'Match any'}
                 </button>
             </div>
+
+            <p className="count">Showing {shown.length} of {allPokemon.length}</p>
 
             <div className="gallery">
                 {shown.map(pokemon => (
