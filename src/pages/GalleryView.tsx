@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getAllPokemon, type Pokemon } from '../pokemonAPI';
+import { allPokemon } from '../pokemonAPI';
 
 // Image gallery of the first 151 Pokémon.
 function GalleryView() {
-    const [pokemonList, setPokemonList] = useState<Pokemon[]>([]);
-
     // List of selected types, e.g. ["fire", "water"].
     const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
 
@@ -13,21 +11,12 @@ function GalleryView() {
     // false = ANY checked type.
     const [matchAll, setMatchAll] = useState(false);
 
-    // Fetch the whole list once.
-    useEffect(() => {
-        getAllPokemon().then(setPokemonList);
-    }, []);
-
-    if (pokemonList.length === 0) {
-        return <p>Loading...</p>;
-    }
-
     // Collect every type name that appears, without repeats.
     const allTypes: string[] = [];
-    for (const pokemon of pokemonList) {
-        for (const t of pokemon.types) {
-            if (!allTypes.includes(t.type.name)) {
-                allTypes.push(t.type.name);
+    for (const pokemon of allPokemon) {
+        for (const type of pokemon.types) {
+            if (!allTypes.includes(type)) {
+                allTypes.push(type);
             }
         }
     }
@@ -44,13 +33,12 @@ function GalleryView() {
 
     // Show all if nothing chekcked.
     // Otherwise keep Pokémon with any (or all) checked types.
-    let shown = pokemonList;
+    let shown = allPokemon;
     if (selectedTypes.length > 0) {
-        shown = pokemonList.filter(pokemon => {
-            const names = pokemon.types.map(t => t.type.name);
+        shown = allPokemon.filter(pokemon => {
             return matchAll
-                ? selectedTypes.every(type => names.includes(type))
-                : selectedTypes.some(type => names.includes(type));
+                ? selectedTypes.every(type => pokemon.types.includes(type))
+                : selectedTypes.some(type => pokemon.types.includes(type));
         });
     }
 
@@ -76,8 +64,9 @@ function GalleryView() {
                 {shown.map(pokemon => (
                     <Link key={pokemon.id} to={`/pokemon/${pokemon.id}`}>
                         <img
-                            src={pokemon.sprites.other['showdown'].front_default}
+                            src={pokemon.sprites.animated}
                             alt={pokemon.name}
+                            loading="lazy"
                         />
                     </Link>
                 ))}

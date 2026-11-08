@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getAllPokemon, type Pokemon } from '../pokemonAPI';
+import { allPokemon } from '../pokemonAPI';
 
 // List of the first 151 Pokémon.
 function ListView() {
-    const [pokemonList, setPokemonList] = useState<Pokemon[]>([]);
-
     // Typed in the search box.
     const [search, setSearch] = useState('');
 
@@ -13,18 +11,9 @@ function ListView() {
     const [sortBy, setSortBy] = useState('id');
     const [ascending, setAscending] = useState(true);
 
-    // Fetch the whole list once.
-    useEffect(() => {
-        getAllPokemon().then(setPokemonList);
-    }, []);
-
-    if (pokemonList.length === 0) {
-        return <p>Loading...</p>;
-    }
-
     // Keep Pokémon whose name contains the search text.
-    const shown = pokemonList.filter(pokemon =>
-        pokemon.name.includes(search.toLowerCase())
+    const shown = allPokemon.filter(pokemon =>
+        pokemon.name.toLowerCase().includes(search.toLowerCase())
         || String(pokemon.id) === search
     );
 
@@ -70,8 +59,9 @@ function ListView() {
                     <li key={pokemon.id}>
                         <Link to={`/pokemon/${pokemon.id}`}>
                             <img
-                                src={pokemon.sprites.versions['generation-i']['red-blue'].front_transparent}
+                                src={pokemon.sprites.pixel}
                                 alt=""
+                                loading="lazy"
                             />
                             #{pokemon.id} {pokemon.name}
                         </Link>

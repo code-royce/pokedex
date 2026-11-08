@@ -1,39 +1,29 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getPokemon, type Pokemon, POKEMON_COUNT } from '../pokemonAPI';
+import { findPokemon, POKEMON_COUNT } from '../pokemonAPI';
 
 // Single Pokémon view.
 function DetailView() {
     // Read the id from the /pokemon/:id route.
     const { id } = useParams();
-    const [pokemon, setPokemon] = useState<Pokemon | null>(null);
-    const [shiny, setShiny] = useState(false);
+    const pokemon = findPokemon(id);
 
-    // Fetch whenever the id in the URL changes, and go back to the official artwork.
-    useEffect(() => {
-        if (id) {
-            getPokemon(id).then(p => {
-                setPokemon(p);
-                setShiny(false);
-            });
-        }
-    }, [id]);
+    // Shiny resets on the next Pokémon.
+    const [shinyId, setShinyId] = useState<number | null>(null);
 
     if (!pokemon) {
         return <p>Loading...</p>;
     }
 
-    const image = shiny
-        ? pokemon.sprites.other.showdown.front_shiny
-        : pokemon.sprites.other['official-artwork'].front_default;
-    const types = pokemon.types.map(t => t.type.name).join(', ');
-    const cry = pokemon.cries.latest;
+    const shiny = shinyId === pokemon.id;
+    const image = shiny ? pokemon.sprites.shiny : pokemon.sprites.artwork;
+    const types = pokemon.types.join(', ');
 
     // Switch between the two images and play the cry on every click.
-    function handleImageClick() {
-        setShiny(!shiny);
-        new Audio(cry).play();
-    }
+    const handleImageClick = () => {
+        setShinyId(shiny ? null : pokemon.id);
+        new Audio(pokemon.cry).play();
+    };
 
     // Cycle through from beginning to end of list.
     let prevId = pokemon.id - 1;
