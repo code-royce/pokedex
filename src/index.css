@@ -6,6 +6,25 @@
     --poke-red:  #E3350D;
     --white:     #FFFFFF;
 
+    /* Type Colors */
+    --bug:      #A6B91A;
+    --dragon:   #6F35FC;
+    --electric: #F7D02C;
+    --fairy:    #D685AD;
+    --fighting: #C22E28;
+    --fire:     #EE8130;
+    --flying:   #A98FF3;
+    --ghost:    #735797;
+    --grass:    #7AC74C;
+    --ground:   #E2BF65;
+    --ice:      #96D9D6;
+    --normal:   #A8A77A;
+    --poison:   #A33EA1;
+    --psychic:  #F95587;
+    --rock:     #B6A136;
+    --steel:    #B7B7CE;
+    --water:    #6390F0;
+
     /* Color Scheme */
     --accent: var(--poke-red);
     --bg: var(--off-white);
@@ -151,8 +170,9 @@ button {
 
 /* Detail View */
 .detail {
-    background-color: var(--card);
+    background: linear-gradient(color-mix(in srgb, var(--type) 20%, var(--card)), var(--card) 320px);
     border-radius: 8px;
+    border-top: 6px solid var(--type);
     margin: 0 auto;
     max-width: 400px;
     padding: var(--std-pad);
@@ -177,6 +197,88 @@ button {
     }
 }
 
+.types {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+
+    li {
+        background-color: color-mix(in srgb, var(--type) 35%, var(--card));
+        border-radius: 999px;
+        font-size: 0.85rem;
+        padding: 2px 12px;
+        text-transform: capitalize;
+    }
+}
+
+.stage {
+    position: relative;
+}
+
+.sprite {
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+.shiny {
+    animation: sparkle 0.6s ease-out;
+}
+
+@keyframes sparkle {
+    from {
+        filter: brightness(2) drop-shadow(0 0 12px gold);
+        transform: scale(0.85);
+    }
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin: 0;
+}
+
+.entry {
+    font-style: italic;
+}
+
+.abilities {
+    text-transform: capitalize;
+}
+
+.stats {
+    display: grid;
+    font-size: 0.85rem;
+    gap: 6px 10px;
+    grid-template-columns: auto auto 1fr;
+    text-align: left;
+
+    li {
+        display: contents;
+    }
+
+    span:nth-child(2) {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+}
+
+.bar {
+    align-self: center;
+    animation: grow 0.6s ease-out;
+    background-color: var(--type);
+    border-radius: 999px;
+    height: 8px;
+    transition: width 0.4s ease;
+    width: calc(var(--value) * 100%);
+}
+
+@keyframes grow {
+    from {
+        width: 0;
+    }
+}
+
 .arrow {
     color: var(--txt);
     font-size: 1.5rem;
@@ -196,4 +298,12 @@ button {
 
 .next {
     right: var(--std-pad);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bar,
+    .shiny {
+        animation: none;
+        transition: none;
+    }
 }
