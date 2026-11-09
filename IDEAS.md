@@ -12,7 +12,6 @@ Possible upgrades and why.
 - **A sense of scale in the lineup.** Faint 1 m gridlines or a person-sized silhouette at the start, so the heights read in meters at a glance. Tiny Pokémon also get lost when a giant sets the scale (Steelix in Gen 1, Eternatus in All); a zoom slider would help.
 - **Standing heights for long Pokémon.** The Pokédex lists length for serpents like Onix and Gyarados, so they tower over the lineup more than they should. A short hand-kept list of standing heights would fix the worst ones.
 - **Forms.** Megas, regional forms (Alolan Vulpix) and Gigantamax are left out. They'd need a second pass over `/pokemon-form` and a way to show them without cluttering the lines.
-- **Tidier filters on phones.** The generation picker and 19 type chips push the gallery below the fold at 390px, so the lineup starts a full screen down. Fold them into a "Filters" button on small screens.
 
 ## Before the rename
 - **Change `base` in `vite.config.ts`** from `'/mp2/'` to `'/pokedex/'` and update the Live link in the README. Otherwise the deployed page loads blank.

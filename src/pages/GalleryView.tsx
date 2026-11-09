@@ -18,6 +18,9 @@ function GalleryView() {
     // false = ANY checked type.
     const [matchAll, setMatchAll] = useState(false);
 
+    // Phones fold the type chips away until asked.
+    const [showFilters, setShowFilters] = useState(false);
+
     const inGen = (pokemon: Pokemon) => gen === ALL || pokemon.generation === gen;
     const genList = (pokemonList ?? []).filter(inGen);
 
@@ -86,7 +89,10 @@ function GalleryView() {
         <div>
             <GenerationPicker gen={gen} onChange={setGen} />
 
-            <div className="type-filters">
+            <div className={showFilters ? 'type-filters open' : 'type-filters'}>
+                <button className="filters" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
+                    Filters{selectedTypes.length > 0 && ` (${selectedTypes.length})`}
+                </button>
                 {allTypes.map(type => (
                     <label key={type} style={{ '--type': `var(--${type})` } as CSSProperties}>
                         <input

@@ -10,7 +10,7 @@ A searchable, sortable Pokédex. It opens on the original 151, and every generat
 
 - **Generations:** pick Gen 1 through 9, or All, on the list and the gallery. Your choice sticks while you browse.
 - **List:** search as you type, and sort by number, name, height or weight in either direction.
-- **Gallery:** animated sprites, filtered by one or more types (match any or match all). Switch to **Evolution lines** for one long lineup of every family, drawn to scale on shared ground, so Caterpie is tiny and Onix towers. It scrolls sideways (a mouse wheel works too). Family members from other generations show up faded and labeled, like Steelix after Onix.
+- **Gallery:** animated sprites, filtered by one or more types (match any or match all). Switch to **Evolution lines** for one long lineup of every family, drawn to scale on shared ground, so Caterpie is tiny and Onix towers. It scrolls sideways (a mouse wheel works too). Family members from other generations show up faded and labeled, like Steelix after Onix. On phones the type chips fold behind a **Filters** button.
 - **Detail pages** at `/pokemon/:id` (or a name, like `/pokemon/pikachu`): types, base stats, abilities and the original Red/Blue Pokédex entry. Tap the picture to hear its cry and see the shiny form. Step through the whole National Dex with the arrows, the arrow keys, or a swipe on phones.
 - **🎲** in the header jumps to a random Pokémon from the chosen generation.
 

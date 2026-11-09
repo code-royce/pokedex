@@ -204,6 +204,20 @@ button {
     }
 }
 
+.filters {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .filters {
+        display: block;
+    }
+
+    .type-filters:not(.open) :is(label, .match) {
+        display: none;
+    }
+}
+
 .count {
     color: var(--muted);
     font-size: 0.85rem;
