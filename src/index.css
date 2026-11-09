@@ -266,9 +266,12 @@ button {
     flex-direction: column;
     text-decoration: none;
 
+    /* Scale the Pokémon, not the image around it */
     img {
-        height: max(14px, calc(var(--scale) * var(--stage)));
+        --size: calc(max(14px, calc(var(--scale) * var(--stage))) / var(--figure-height));
+        height: var(--size);
         image-rendering: pixelated;
+        margin-bottom: calc(var(--size) * var(--figure-bottom) * -1);
     }
 
     span {

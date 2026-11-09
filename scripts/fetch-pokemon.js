@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import sharp from 'sharp';
 
 // Saves every Pokémon from PokéAPI to src/data, one file per generation, plus evolution chains.
 const api = axios.create({ baseURL: 'https://pokeapi.co/api/v2' });
@@ -13,11 +14,11 @@ const STAT_LABELS = {
     'speed': 'Speed',
 };
 
-async function get(url, tries = 3) {
+async function get(url, options = {}, tries = 3) {
     try {
-        return (await api.get(url)).data;
+        return (await api.get(url, options)).data;
     } catch (error) {
-        if (tries > 1) return get(url, tries - 1);
+        if (tries > 1) return get(url, options, tries - 1);
         throw error;
     }
 }
@@ -37,6 +38,31 @@ async function mapLimit(items, limit, fn) {
 }
 
 const idFromUrl = url => Number(url.split('/').at(-2));
+const round = n => Math.round(n * 1000) / 1000;
+
+// Where the Pokémon sits in its animated sprite, as fractions of the image height.
+// Height is the median frame, so flapping wings and bobbing don't count.
+async function figure(url) {
+    const image = await get(url, { responseType: 'arraybuffer' });
+    const { data, info } = await sharp(image, { animated: true }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const frameHeight = info.pageHeight ?? info.height;
+    const solid = y => data.subarray(y * info.width * 4, (y + 1) * info.width * 4).some((alpha, i) => i % 4 === 3 && alpha > 32);
+
+    const heights = [];
+    let bottom = 0;
+    for (let start = 0; start < info.height; start += frameHeight) {
+        const rows = [];
+        for (let y = 0; y < frameHeight; y++) {
+            if (solid(start + y)) rows.push(y);
+        }
+        if (rows.length) {
+            heights.push(rows.at(-1) - rows[0] + 1);
+            bottom = Math.max(bottom, rows.at(-1) + 1);
+        }
+    }
+    heights.sort((a, b) => a - b);
+    return { bottom: round(1 - bottom / frameHeight), height: round(heights[heights.length >> 1] / frameHeight) };
+}
 
 async function getPokemon(id) {
     const [pokemon, species] = await Promise.all([
@@ -47,6 +73,7 @@ async function getPokemon(id) {
     const english = species.flavor_text_entries.filter(e => e.language.name === 'en');
     const entry = english.find(e => e.version.name === 'red') ?? english[0];
     const { other, versions } = pokemon.sprites;
+    const animated = other.showdown.front_default ?? other['official-artwork'].front_default;
 
     return {
         id: pokemon.id,
@@ -62,10 +89,11 @@ async function getPokemon(id) {
         cry: pokemon.cries.latest ?? pokemon.cries.legacy ?? '',
         sprites: {
             artwork: other['official-artwork'].front_default,
-            animated: other.showdown.front_default ?? other['official-artwork'].front_default,
+            animated,
             shiny: other.showdown.front_shiny ?? other['official-artwork'].front_shiny,
             pixel: versions['generation-i']['red-blue'].front_transparent ?? pokemon.sprites.front_default,
         },
+        figure: await figure(animated),
     };
 }
 

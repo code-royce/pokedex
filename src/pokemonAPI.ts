@@ -7,6 +7,7 @@ export interface Pokemon {
     abilities: string[];
     cry: string;
     entry: string;
+    figure: { bottom: number; height: number };
     generation: number;
     height: number;
     id: number;

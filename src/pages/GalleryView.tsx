@@ -141,7 +141,11 @@ function GalleryView() {
                                             key={pokemon.id}
                                             className={inGen(pokemon) ? 'member' : 'member other-gen'}
                                             to={`/pokemon/${pokemon.id}`}
-                                            style={{ '--scale': pokemon.height / tallest } as CSSProperties}
+                                            style={{
+                                                '--scale': pokemon.height / tallest,
+                                                '--figure-bottom': pokemon.figure.bottom,
+                                                '--figure-height': pokemon.figure.height,
+                                            } as CSSProperties}
                                             title={`${pokemon.name}, ${pokemon.height / 10} m`}
                                         >
                                             <img src={pokemon.sprites.animated} alt="" loading="lazy" />

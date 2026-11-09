@@ -16,7 +16,7 @@ A searchable, sortable Pokédex. It opens on the original 151, and every generat
 
 ## Data
 
-`scripts/fetch-pokemon.js` saves every Pokémon from PokéAPI into `src/data`, one file per generation, plus the evolution chains. Gen 1 ships with the page so it opens instantly, and the other generations load the first time you pick them. The site makes no API calls. Images and cries still load from PokéAPI's GitHub. To refresh the data:
+`scripts/fetch-pokemon.js` saves every Pokémon from PokéAPI into `src/data`, one file per generation, plus the evolution chains. It also measures how much of each animated sprite the Pokémon fills, so the lineup scales the Pokémon instead of the image and flapping wings don't shrink Charizard. Gen 1 ships with the page so it opens instantly, and the other generations load the first time you pick them. The site makes no API calls. Images and cries still load from PokéAPI's GitHub. To refresh the data:
 
 ```
 npm run data
