@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react
 import { Link } from 'react-router-dom';
 import GenerationPicker from '../components/GenerationPicker';
 import Toggle from '../components/Toggle';
-import { ALL, EVOLUTION_LINES, useGeneration, usePokemonList, useVisitState, type Pokemon } from '../pokemonAPI';
+import { ALL, EVOLUTION_LINES, STANDING_HEIGHTS, useGeneration, usePokemonList, useVisitState, type Pokemon } from '../pokemonAPI';
 
 // Image gallery of one generation, or all of them.
 function GalleryView() {
@@ -64,10 +64,11 @@ function GalleryView() {
             .sort((a, b) => firstInGen(a) - firstInGen(b))
         : [];
 
-    // Everyone in the lineup shares one scale, set by the tallest.
+    // Everyone in the lineup shares one scale, set by the tallest. Long ones count at their standing height.
+    const drawnHeight = (pokemon: Pokemon) => STANDING_HEIGHTS[pokemon.id] ?? pokemon.height;
     const lineupIds = lines.flat(2);
-    const tallest = Math.max(...lineupIds.map(id => byId.get(id)!.height));
-    const giant = lineupIds.map(id => byId.get(id)!).find(pokemon => pokemon.height === tallest);
+    const tallest = Math.max(...lineupIds.map(id => drawnHeight(byId.get(id)!)));
+    const giant = lineupIds.map(id => byId.get(id)!).find(pokemon => drawnHeight(pokemon) === tallest);
 
     // Mouse wheels scroll the lineup sideways until it runs out.
     const lineup = useRef<HTMLDivElement>(null);
@@ -133,7 +134,7 @@ function GalleryView() {
             {pokemonList && (
                 <p className="count">
                     {!byLine && `Showing ${shown.length} of ${genList.length}`}
-                    {byLine && giant && `${lines.length} evolution lines, drawn to scale. ${giant.name} is the tallest at ${tallest / 10} m.`}
+                    {byLine && giant && `${lines.length} evolution lines, drawn to scale. ${giant.name} is the tallest at ${giant.id in STANDING_HEIGHTS ? 'about ' : ''}${tallest / 10} m.`}
                     {byLine && !giant && 'No evolution lines match.'}
                 </p>
             )}
@@ -167,11 +168,11 @@ function GalleryView() {
                                                 className={inGen(pokemon) ? 'member' : 'member other-gen'}
                                                 to={`/pokemon/${pokemon.id}`}
                                                 style={{
-                                                    '--scale': pokemon.height / tallest,
+                                                    '--scale': drawnHeight(pokemon) / tallest,
                                                     '--figure-bottom': pokemon.figure.bottom,
                                                     '--figure-height': pokemon.figure.height,
                                                 } as CSSProperties}
-                                                title={`${pokemon.name}, ${pokemon.height / 10} m`}
+                                                title={`${pokemon.name}, ${pokemon.height / 10} m${pokemon.id in STANDING_HEIGHTS ? ' long' : ''}`}
                                             >
                                                 <img src={pokemon.sprites.animated} alt="" loading="lazy" />
                                                 <span>{pokemon.name}{!inGen(pokemon) && ` · Gen ${pokemon.generation}`}</span>

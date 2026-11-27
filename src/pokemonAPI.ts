@@ -21,6 +21,24 @@ export interface Pokemon {
 // Evolution stages, e.g. [[133], [134, 135, 136, ...]] for Eevee.
 export const EVOLUTION_LINES: number[][][] = evolutions;
 
+// Pokédex heights for serpents and whales are really lengths.
+// These are estimates of how tall each stands, in decimeters, used only to draw the lineup.
+export const STANDING_HEIGHTS: Record<number, number> = {
+    23: 8,      // Ekans
+    24: 16,     // Arbok
+    95: 50,     // Onix
+    130: 40,    // Gyarados
+    147: 6,     // Dratini
+    148: 18,    // Dragonair
+    208: 55,    // Steelix
+    321: 50,    // Wailord
+    336: 12,    // Seviper
+    350: 25,    // Milotic
+    384: 35,    // Rayquaza
+    844: 16,    // Sandaconda
+    977: 40,    // Dondozo
+};
+
 // First id in each generation. 0 means all of them.
 const GENERATION_STARTS = [1, 152, 252, 387, 494, 650, 722, 810, 906];
 export const GENERATIONS = GENERATION_STARTS.map((_, i) => i + 1);
