@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react
 import { Link } from 'react-router-dom';
 import GenerationPicker from '../components/GenerationPicker';
 import Toggle from '../components/Toggle';
-import { ALL, EVOLUTION_LINES, STANDING_HEIGHTS, useGeneration, usePokemonList, useVisitState, type Pokemon } from '../pokemonAPI';
+import { ALL, EVOLUTION_LINES, STANDING_HEIGHTS, useGeneration, usePokemonList, useScrollMemory, useVisitState, type Pokemon } from '../pokemonAPI';
 
 // Image gallery of one generation, or all of them.
 function GalleryView() {
@@ -70,8 +70,12 @@ function GalleryView() {
     const tallest = Math.max(...lineupIds.map(id => drawnHeight(byId.get(id)!)));
     const giant = lineupIds.map(id => byId.get(id)!).find(pokemon => drawnHeight(pokemon) === tallest);
 
-    // Mouse wheels scroll the lineup sideways until it runs out.
+    // Back returns to the same spot on the page and in the lineup.
     const lineup = useRef<HTMLDivElement>(null);
+    useScrollMemory('galleryScroll', pokemonList !== undefined);
+    useScrollMemory('lineupScroll', byLine && lines.length > 0, lineup);
+
+    // Mouse wheels scroll the lineup sideways until it runs out.
     useEffect(() => {
         const element = lineup.current;
         if (!element) {

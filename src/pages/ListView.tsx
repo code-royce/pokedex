@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import GenerationPicker from '../components/GenerationPicker';
 import Toggle from '../components/Toggle';
-import { useGeneration, usePokemonList } from '../pokemonAPI';
+import { useGeneration, usePokemonList, useScrollMemory } from '../pokemonAPI';
 
 // List of one generation, or all of them.
 function ListView() {
     const [gen, setGen] = useGeneration();
     const pokemonList = usePokemonList(gen);
+
+    // Back returns to the same spot in the list.
+    useScrollMemory('listScroll', pokemonList !== undefined);
 
     // Typed in the search box.
     const [search, setSearch] = useState('');

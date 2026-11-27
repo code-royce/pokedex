@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
+import { useNavigationType } from 'react-router-dom';
 import evolutions from './data/evolutions.json';
 import gen1 from './data/gen-1.json';
 
@@ -120,6 +121,39 @@ export function useVisitState<T>(key: string, initial: T): [T, (value: T) => voi
     }
 
     return [value, save];
+}
+
+// Back returns the page, or a scrolling box in it, to where it was.
+export function useScrollMemory(key: string, ready: boolean, box?: RefObject<HTMLElement | null>) {
+    const navigationType = useNavigationType();
+
+    useLayoutEffect(() => {
+        const element = box ? box.current : document.documentElement;
+        if (!ready || !element) {
+            return;
+        }
+
+        // Images load late and grow the page, so put it back after each one until the user scrolls.
+        const [left, top] = JSON.parse(sessionStorage.getItem(key) ?? '[0, 0]');
+        const restore = () => element.scrollTo(left, top);
+        function stop() {
+            document.removeEventListener('load', restore, true);
+            window.removeEventListener('wheel', stop);
+            window.removeEventListener('touchstart', stop);
+        }
+        if (navigationType === 'POP') {
+            restore();
+            document.addEventListener('load', restore, true);
+            window.addEventListener('wheel', stop);
+            window.addEventListener('touchstart', stop);
+        }
+
+        // Save the spot on the way out.
+        return () => {
+            stop();
+            sessionStorage.setItem(key, JSON.stringify([element.scrollLeft, element.scrollTop]));
+        };
+    }, [box, key, navigationType, ready]);
 }
 
 export const useGeneration = () => useVisitState('gen', 1);

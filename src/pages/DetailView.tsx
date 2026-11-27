@@ -43,6 +43,11 @@ function DetailView() {
         return () => window.removeEventListener('keydown', handleKey);
     }, [navigate, prevId, nextId]);
 
+    // Each Pokémon opens at the top of the page.
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, [id]);
+
     useEffect(() => {
         document.title = pokemon ? `${pokemon.name} · Pokédex` : 'Pokédex';
         return () => { document.title = 'Pokédex'; };
