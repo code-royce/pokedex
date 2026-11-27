@@ -27,7 +27,7 @@ function SurpriseButton() {
 
 function App() {
     return (
-        // Basename keeps links working under /mp2/ on GitHub Pages.
+        // Basename keeps links working under /pokedex/ on GitHub Pages.
         <BrowserRouter basename={import.meta.env.BASE_URL}>
             <header>
                 <h1>Pokédex</h1>

@@ -2,7 +2,7 @@
 
 A searchable, sortable Pokédex. It opens on the original 151, and every generation through Gen 9 is a click away. React and TypeScript, with data from [PokéAPI](https://pokeapi.co/).
 
-**Live:** https://code-royce.github.io/mp2/
+**Live:** https://code-royce.github.io/pokedex/
 
 ![Gengar's detail page](docs/screenshot.png)
 
