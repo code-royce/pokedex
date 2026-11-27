@@ -95,13 +95,16 @@ function GalleryView() {
                     Filters{selectedTypes.length > 0 && ` (${selectedTypes.length})`}
                 </button>
                 {allTypes.map(type => (
-                    <label key={type} style={{ '--type': `var(--${type})` } as CSSProperties}>
+                    // Icon only until checked, then the name too.
+                    <label key={type} title={type} style={{ '--type': `var(--${type})` } as CSSProperties}>
                         <input
                             type="checkbox"
+                            aria-label={type}
                             checked={selectedTypes.includes(type)}
                             onChange={() => toggleType(type)}
                         />
-                        {type}
+                        <img src={`${import.meta.env.BASE_URL}types/${type}.svg`} alt="" />
+                        {selectedTypes.includes(type) && type}
                     </label>
                 ))}
                 <Toggle className="match" label="Match" options={['Any type', 'All types']} value={matchAll} onChange={setMatchAll} />

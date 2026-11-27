@@ -216,21 +216,42 @@ button {
     margin-bottom: var(--std-pad);
 
     label {
+        align-items: center;
         background-color: var(--card);
         border: 2px solid color-mix(in srgb, var(--type) 60%, var(--card));
         border-radius: 999px;
         cursor: pointer;
-        padding: 4px 12px;
+        display: flex;
+        gap: 6px;
+        padding: 3px;
         text-transform: capitalize;
     }
 
     label:has(input:checked) {
         background-color: color-mix(in srgb, var(--type) 35%, var(--card));
         border-color: var(--type);
+        padding-right: 12px;
+    }
+
+    /* Keyboard users still reach the hidden checkbox */
+    label:has(input:focus-visible) {
+        outline: 2px solid var(--txt);
+        outline-offset: 2px;
+    }
+
+    img {
+        background-color: var(--type);
+        border-radius: 50%;
+        height: 16px;
+        padding: 5px;
+        width: 16px;
     }
 
     input {
-        accent-color: var(--type);
+        height: 1px;
+        opacity: 0;
+        position: absolute;
+        width: 1px;
     }
 }
 

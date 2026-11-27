@@ -22,6 +22,10 @@ A searchable, sortable Pokédex. It opens on the original 151, and every generat
 npm run data
 ```
 
+## Credits
+
+Type icons are from [duiker101/pokemon-type-svg-icons](https://github.com/duiker101/pokemon-type-svg-icons), shared "for any use" and based on a [Pokédex app design on Dribbble](https://dribbble.com/shots/4862612-Pokedex-iOS-app). Pokémon and their names belong to Nintendo, Game Freak and The Pokémon Company.
+
 ## Run it locally
 
 You need [Node.js](https://nodejs.org/). The first time, run `npm install`. After that:
