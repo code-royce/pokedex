@@ -114,13 +114,12 @@ button {
     cursor: pointer;
 }
 
-/* Generation Picker */
-.generations {
+/* Choices */
+.choices {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-bottom: var(--std-pad);
 
     span {
         color: var(--muted);
@@ -140,6 +139,10 @@ button {
     }
 }
 
+.generations {
+    margin-bottom: var(--std-pad);
+}
+
 /* Empty States */
 .empty {
     color: var(--muted);
@@ -151,6 +154,10 @@ button {
 .search,
 .sort {
     margin-right: 8px;
+}
+
+.order {
+    display: inline-flex;
 }
 
 .pokemon-list {

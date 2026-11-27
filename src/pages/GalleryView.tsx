@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import GenerationPicker from '../components/GenerationPicker';
+import Toggle from '../components/Toggle';
 import { ALL, EVOLUTION_LINES, useGeneration, usePokemonList, useVisitState, type Pokemon } from '../pokemonAPI';
 
 // Image gallery of one generation, or all of them.
@@ -103,12 +104,8 @@ function GalleryView() {
                         {type}
                     </label>
                 ))}
-                <button className="match" onClick={() => setMatchAll(!matchAll)}>
-                    {matchAll ? 'Match all' : 'Match any'}
-                </button>
-                <button className="view" onClick={() => setByLine(!byLine)}>
-                    {byLine ? 'Evolution lines' : 'Grid'}
-                </button>
+                <Toggle className="match" label="Match" options={['Any type', 'All types']} value={matchAll} onChange={setMatchAll} />
+                <Toggle label="View" options={['Grid', 'By evolution']} value={byLine} onChange={setByLine} />
             </div>
 
             {!pokemonList && <p>Loading...</p>}

@@ -8,7 +8,7 @@ interface Props {
 // Gen 1 through 9, or all of them.
 function GenerationPicker({ gen, onChange }: Props) {
     return (
-        <div className="generations" role="group" aria-label="Generation">
+        <div className="choices generations" role="group" aria-label="Generation">
             <span>Gen</span>
             {[...GENERATIONS, ALL].map(option => (
                 <button

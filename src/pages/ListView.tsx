@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import GenerationPicker from '../components/GenerationPicker';
+import Toggle from '../components/Toggle';
 import { useGeneration, usePokemonList } from '../pokemonAPI';
 
 // List of one generation, or all of them.
@@ -56,9 +57,7 @@ function ListView() {
                 <option value="height">Height</option>
                 <option value="weight">Weight</option>
             </select>
-            <button className="order" onClick={() => setAscending(!ascending)}>
-                {ascending ? 'Ascending' : 'Descending'}
-            </button>
+            <Toggle className="order" label="Order" options={['Ascending', 'Descending']} value={!ascending} onChange={descending => setAscending(!descending)} />
             <ul className="pokemon-list">
                 {shown.map(pokemon => (
                     <li key={pokemon.id}>
