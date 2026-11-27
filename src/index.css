@@ -532,6 +532,39 @@ button {
     right: var(--std-pad);
 }
 
+/* Narrow Phones */
+@media (max-width: 420px) {
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    nav {
+        gap: 14px;
+    }
+
+    /* Icon only, but screen readers still read the word */
+    .surprise {
+        svg {
+            height: 1.5em;
+        }
+
+        span {
+            clip-path: inset(50%);
+            height: 1px;
+            overflow: hidden;
+            position: absolute;
+            white-space: nowrap;
+            width: 1px;
+        }
+    }
+
+    /* Leave room for the arrows beside the artwork */
+    .detail img {
+        height: min(250px, 55vw);
+        width: min(250px, 55vw);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .bar,
     .gallery a:hover img,

@@ -20,7 +20,7 @@ function SurpriseButton() {
                 <path d="M2 12h20" />
                 <circle cx="12" cy="12" r="3" />
             </svg>
-            Random
+            <span>Random</span>
         </button>
     );
 }
