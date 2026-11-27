@@ -35,6 +35,7 @@
     --muted: var(--mid-gray);
     --txt: var(--charcoal);
 
+    --header-height: 86px;
     --std-pad: 20px;
 }
 
@@ -54,6 +55,7 @@ header {
     background-color: var(--header-bg);
     color: var(--header-txt);
     display: flex;
+    height: var(--header-height);
     justify-content: space-between;
     padding: 0 var(--std-pad);
     position: sticky;
@@ -73,6 +75,10 @@ header {
         font-weight: bold;
         text-decoration: underline;
     }
+}
+
+h1 {
+    margin: 0;
 }
 
 nav {
@@ -159,6 +165,11 @@ button {
         background-color: var(--accent);
         border-color: var(--accent);
         color: var(--white);
+    }
+
+    button:disabled {
+        cursor: default;
+        opacity: 0.4;
     }
 }
 
@@ -300,21 +311,30 @@ button {
     }
 }
 
-/* Evolution lineup: one row on shared ground, scrolling sideways. */
+/* Evolution lineup: a screen-tall box with one row on shared ground. */
 .lineup {
     --ground: 2em;
-    --stage: min(55vh, 440px);
-    align-items: flex-end;
     background: linear-gradient(
         to top,
         transparent var(--ground),
         color-mix(in srgb, var(--txt) 25%, transparent) var(--ground) calc(var(--ground) + 2px),
         transparent calc(var(--ground) + 2px)
     ) local;
+    container-type: size;
+    height: calc(100dvh - var(--header-height) - 2 * var(--std-pad));
+    overflow: auto;
+}
+
+/* At least as tall as the box, so the ground stays at the bottom */
+.lineup-row {
+    --stage: calc(100cqh - var(--ground) - 2 * var(--std-pad));
+    align-items: flex-end;
+    box-sizing: border-box;
     display: flex;
     gap: 48px;
-    overflow-x: auto;
+    min-height: 100%;
     padding: var(--std-pad) var(--std-pad) 4px;
+    width: max-content;
 }
 
 .family {
@@ -333,7 +353,7 @@ button {
 
     /* Scale the Pokémon, not the image around it */
     img {
-        --size: calc(max(14px, calc(var(--scale) * var(--stage))) / var(--figure-height));
+        --size: calc(var(--scale) * var(--stage) * var(--zoom) / var(--figure-height));
         height: var(--size);
         image-rendering: pixelated;
         margin-bottom: calc(var(--size) * var(--figure-bottom) * -1);

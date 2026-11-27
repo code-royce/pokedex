@@ -10,6 +10,9 @@ function GalleryView() {
 
     // Evolution lines include members from other generations, so they need everyone.
     const [byLine, setByLine] = useVisitState('byLine', false);
+
+    // Zoom from 1× to 4× so the small ones are easier to see.
+    const [zoom, setZoom] = useVisitState('zoom', 1);
     const pokemonList = usePokemonList(byLine ? ALL : gen);
 
     // List of selected types, e.g. ["fire", "water"].
@@ -73,7 +76,15 @@ function GalleryView() {
         if (!element) {
             return;
         }
+
+        // Start at the ground, where everyone's feet are.
+        element.scrollTop = element.scrollHeight;
+
         const handleWheel = (event: WheelEvent) => {
+            // The page scrolls first until the whole lineup is on screen.
+            if (element.getBoundingClientRect().bottom > window.innerHeight + 1) {
+                return;
+            }
             const atEnd = event.deltaY > 0
                 ? element.scrollLeft + element.clientWidth >= element.scrollWidth
                 : element.scrollLeft <= 0;
@@ -84,7 +95,7 @@ function GalleryView() {
         };
         element.addEventListener('wheel', handleWheel, { passive: false });
         return () => element.removeEventListener('wheel', handleWheel);
-    }, [byLine, pokemonList]);
+    }, [byLine, pokemonList, zoom]);
 
     return (
         <div>
@@ -109,6 +120,13 @@ function GalleryView() {
                 ))}
                 <Toggle className="match" label="Match" options={['Any type', 'All types']} value={matchAll} onChange={setMatchAll} />
                 <Toggle label="View" options={['Grid', 'By evolution']} value={byLine} onChange={setByLine} />
+                {byLine && (
+                    <div className="choices" role="group" aria-label="Zoom">
+                        <button disabled={zoom === 1} aria-label="Zoom out" onClick={() => setZoom(zoom - 1)}>−</button>
+                        <span>{zoom}×</span>
+                        <button disabled={zoom === 4} aria-label="Zoom in" onClick={() => setZoom(zoom + 1)}>+</button>
+                    </div>
+                )}
             </div>
 
             {!pokemonList && <p>Loading...</p>}
@@ -136,32 +154,34 @@ function GalleryView() {
 
             {/* One lineup on shared ground, each sprite sized by its real height. */}
             {byLine && lines.length > 0 && (
-                <div ref={lineup} className="lineup">
-                    {lines.map(line => (
-                        <div key={line[0][0]} className="family">
-                            {line.map((stage, i) => (
-                                <Fragment key={stage[0]}>
-                                    {i > 0 && <span className="step">›</span>}
-                                    {stage.map(id => byId.get(id)!).map(pokemon => (
-                                        <Link
-                                            key={pokemon.id}
-                                            className={inGen(pokemon) ? 'member' : 'member other-gen'}
-                                            to={`/pokemon/${pokemon.id}`}
-                                            style={{
-                                                '--scale': pokemon.height / tallest,
-                                                '--figure-bottom': pokemon.figure.bottom,
-                                                '--figure-height': pokemon.figure.height,
-                                            } as CSSProperties}
-                                            title={`${pokemon.name}, ${pokemon.height / 10} m`}
-                                        >
-                                            <img src={pokemon.sprites.animated} alt="" loading="lazy" />
-                                            <span>{pokemon.name}{!inGen(pokemon) && ` · Gen ${pokemon.generation}`}</span>
-                                        </Link>
-                                    ))}
-                                </Fragment>
-                            ))}
-                        </div>
-                    ))}
+                <div ref={lineup} className="lineup" style={{ '--zoom': zoom } as CSSProperties}>
+                    <div className="lineup-row">
+                        {lines.map(line => (
+                            <div key={line[0][0]} className="family">
+                                {line.map((stage, i) => (
+                                    <Fragment key={stage[0]}>
+                                        {i > 0 && <span className="step">›</span>}
+                                        {stage.map(id => byId.get(id)!).map(pokemon => (
+                                            <Link
+                                                key={pokemon.id}
+                                                className={inGen(pokemon) ? 'member' : 'member other-gen'}
+                                                to={`/pokemon/${pokemon.id}`}
+                                                style={{
+                                                    '--scale': pokemon.height / tallest,
+                                                    '--figure-bottom': pokemon.figure.bottom,
+                                                    '--figure-height': pokemon.figure.height,
+                                                } as CSSProperties}
+                                                title={`${pokemon.name}, ${pokemon.height / 10} m`}
+                                            >
+                                                <img src={pokemon.sprites.animated} alt="" loading="lazy" />
+                                                <span>{pokemon.name}{!inGen(pokemon) && ` · Gen ${pokemon.generation}`}</span>
+                                            </Link>
+                                        ))}
+                                    </Fragment>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
                 </div>
             )}
         </div>
