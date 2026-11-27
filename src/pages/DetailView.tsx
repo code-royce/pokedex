@@ -5,6 +5,12 @@ import { TOTAL, usePokemon } from '../pokemonAPI';
 // Highest possible base stat.
 const MAX_STAT = 255;
 
+// Feet and inches like the Pokédex books, e.g. 1′ 04″.
+function feetAndInches(decimeters: number): string {
+    const inches = Math.round(decimeters * 3.937);
+    return `${Math.floor(inches / 12)}′ ${String(inches % 12).padStart(2, '0')}″`;
+}
+
 // Single Pokémon view.
 function DetailView() {
     // Read the id from the /pokemon/:id route.
@@ -96,8 +102,8 @@ function DetailView() {
 
             {/* Height and weight come back in decimeters and hectograms. */}
             <ul className="facts">
-                <li>Height: {pokemon.height / 10} m</li>
-                <li>Weight: {pokemon.weight / 10} kg</li>
+                <li>Height: {feetAndInches(pokemon.height)} ({pokemon.height / 10} m)</li>
+                <li>Weight: {(pokemon.weight * 2.20462 / 10).toFixed(1)} lbs ({pokemon.weight / 10} kg)</li>
                 <li>Abilities: <span className="abilities">{pokemon.abilities.join(', ')}</span></li>
             </ul>
 
