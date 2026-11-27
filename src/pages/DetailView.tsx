@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { TOTAL, usePokemon, type Stat } from '../pokemonAPI';
+import { ABILITIES, TOTAL, usePokemon, type Stat } from '../pokemonAPI';
 
 // Highest possible base stat.
 const MAX_STAT = 255;
@@ -140,7 +140,7 @@ function DetailView() {
             <ul className="facts">
                 <li>Height: {feetAndInches(pokemon.height)} ({pokemon.height / 10} m)</li>
                 <li>Weight: {(pokemon.weight * 2.20462 / 10).toFixed(1)} lbs ({pokemon.weight / 10} kg)</li>
-                <li>Abilities: <span className="abilities">{pokemon.abilities.join(', ')}</span></li>
+                <li>Abilities: {pokemon.abilities.map(slug => ABILITIES[slug].name).join(', ')}</li>
             </ul>
 
             <ul className="stats">

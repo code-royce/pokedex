@@ -485,10 +485,6 @@ button {
     font-style: italic;
 }
 
-.abilities {
-    text-transform: capitalize;
-}
-
 .stats {
     display: grid;
     font-size: 0.85rem;

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 import { useNavigationType } from 'react-router-dom';
+import abilities from './data/abilities.json';
 import evolutions from './data/evolutions.json';
 import gen1 from './data/gen-1.json';
 
@@ -13,12 +14,15 @@ export interface Stat {
 // Saved from PokéAPI by `npm run data`.
 export interface Pokemon {
     abilities: string[];
+    category: string;
     cry: string;
     entry: string;
     figure: { bottom: number; height: number };
     generation: number;
     height: number;
     id: number;
+    legendary?: boolean;
+    mythical?: boolean;
     name: string;
     sprites: { animated: string; artwork: string; pixel: string; shiny: string };
     stats: (Stat & { label: string })[];
@@ -27,8 +31,27 @@ export interface Pokemon {
     weight: number;
 }
 
-// Evolution stages, e.g. [[133], [134, 135, 136, ...]] for Eevee.
-export const EVOLUTION_LINES: number[][][] = evolutions;
+// One step in an evolution line. how says how it evolved from the step before, e.g. "Lv. 16".
+export interface Evolution {
+    how?: string;
+    id: number;
+    name: string;
+    next: Evolution[];
+}
+
+// Evolution lines as trees, e.g. Eevee with its 8 evolutions under next.
+export const EVOLUTION_TREES: Evolution[] = evolutions;
+
+// Evolution stages by depth, e.g. [[133], [134, 135, 136, ...]] for Eevee.
+function stages(evolution: Evolution, depth = 0, result: number[][] = []): number[][] {
+    (result[depth] ??= []).push(evolution.id);
+    evolution.next.forEach(next => stages(next, depth + 1, result));
+    return result;
+}
+export const EVOLUTION_LINES = EVOLUTION_TREES.map(tree => stages(tree));
+
+// Ability names and in-game descriptions, by slug, e.g. "lightning-rod".
+export const ABILITIES: Record<string, { name: string; text: string }> = abilities;
 
 // Pokédex heights for serpents and whales are really lengths.
 // These are estimates of how tall each stands, in decimeters, used only to draw the lineup.
