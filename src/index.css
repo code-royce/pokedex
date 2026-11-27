@@ -493,7 +493,7 @@ button {
     display: grid;
     font-size: 0.85rem;
     gap: 6px 10px;
-    grid-template-columns: auto auto 1fr;
+    grid-template-columns: auto auto 1fr auto;
     text-align: left;
 
     li {
@@ -504,6 +504,39 @@ button {
         font-variant-numeric: tabular-nums;
         text-align: right;
     }
+
+    /* Subgrid keeps the total's columns lined up with the stats above */
+    .total {
+        border-top: 1px solid color-mix(in srgb, var(--txt) 25%, transparent);
+        display: grid;
+        font-weight: bold;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        padding-top: 6px;
+    }
+}
+
+/* Letter grade badge. S is gold everywhere, so it reads on every type color. */
+.grade {
+    align-items: center;
+    border: 1.5px solid var(--txt);
+    border-radius: 4px;
+    display: inline-flex;
+    font-size: 0.75rem;
+    font-weight: bold;
+    gap: 2px;
+    justify-self: start;
+    line-height: 1.4;
+    padding: 0 5px;
+
+    svg {
+        fill: currentColor;
+        height: 1.1em;
+    }
+}
+
+.grade-s {
+    background-color: var(--electric);
 }
 
 .bar {

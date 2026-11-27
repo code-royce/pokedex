@@ -108,6 +108,20 @@ const { count } = await get('/pokemon-species?limit=1');
 const ids = Array.from({ length: count }, (_, i) => i + 1);
 const pokemon = await mapLimit(ids, 20, getPokemon);
 
+// Rank each stat and the total against every Pokémon: the percent with a lower value.
+// best marks the highest value of all, which a rank can't show.
+function rank(entries) {
+    const values = entries.map(entry => entry.value);
+    const highest = Math.max(...values);
+    for (const entry of entries) {
+        entry.rank = Math.floor(values.filter(value => value < entry.value).length / values.length * 100);
+        if (entry.value === highest) entry.best = true;
+    }
+}
+pokemon.forEach(p => { p.total = { value: p.stats.reduce((sum, stat) => sum + stat.value, 0) }; });
+pokemon[0].stats.forEach((_, i) => rank(pokemon.map(p => p.stats[i])));
+rank(pokemon.map(p => p.total));
+
 const chainIds = [...new Set(pokemon.map(p => p.chain))];
 const chains = await mapLimit(chainIds, 20, async id => stages((await get(`/evolution-chain/${id}`)).chain));
 

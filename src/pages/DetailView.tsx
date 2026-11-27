@@ -1,9 +1,40 @@
 import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { TOTAL, usePokemon } from '../pokemonAPI';
+import { TOTAL, usePokemon, type Stat } from '../pokemonAPI';
 
 // Highest possible base stat.
 const MAX_STAT = 255;
+
+// Letter grades by rank, best first. S is the top 5%.
+const GRADES: [number, string][] = [[95, 'S'], [80, 'A'], [60, 'B'], [40, 'C'], [20, 'D'], [0, 'F']];
+
+// What a high number means for each stat, read out with its grade.
+const MEANINGS: Record<string, string> = {
+    'HP': 'more HP than',
+    'Attack': 'hits harder than',
+    'Defense': 'tougher than',
+    'Sp. Atk': 'hits harder than',
+    'Sp. Def': 'tougher than',
+    'Speed': 'faster than',
+    'Total': 'stronger overall than',
+};
+
+// A letter badge, with a crown on the highest value of all.
+function Grade({ label, stat }: { label: string; stat: Stat }) {
+    const letter = GRADES.find(([min]) => stat.rank >= min)![1];
+    const meaning = `Grade ${letter}: ${MEANINGS[label]} ${stat.rank}% of Pokémon${stat.best ? ', the highest of all' : ''}`;
+
+    return (
+        <span className={`grade grade-${letter.toLowerCase()}`} role="img" aria-label={meaning} title={meaning}>
+            {letter}
+            {stat.best && (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 19 L4.5 7 L9.5 12 L12 4 L14.5 12 L19.5 7 L21 19 Z" />
+                </svg>
+            )}
+        </span>
+    );
+}
 
 // Feet and inches like the Pokédex books, e.g. 1′ 04″.
 function feetAndInches(decimeters: number): string {
@@ -118,8 +149,17 @@ function DetailView() {
                         <span>{stat.label}</span>
                         <span>{stat.value}</span>
                         <span className="bar" style={{ '--value': stat.value / MAX_STAT } as CSSProperties}></span>
+                        <Grade label={stat.label} stat={stat} />
                     </li>
                 ))}
+
+                {/* The total has a bigger scale, so no bar. */}
+                <li className="total">
+                    <span>Total</span>
+                    <span>{pokemon.total.value}</span>
+                    <span></span>
+                    <Grade label="Total" stat={pokemon.total} />
+                </li>
             </ul>
         </div>
     );

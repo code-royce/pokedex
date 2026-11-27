@@ -3,6 +3,13 @@ import { useNavigationType } from 'react-router-dom';
 import evolutions from './data/evolutions.json';
 import gen1 from './data/gen-1.json';
 
+// A base stat. rank is the percent of all Pokémon with a lower value; best marks the highest of all.
+export interface Stat {
+    best?: boolean;
+    rank: number;
+    value: number;
+}
+
 // Saved from PokéAPI by `npm run data`.
 export interface Pokemon {
     abilities: string[];
@@ -14,7 +21,8 @@ export interface Pokemon {
     id: number;
     name: string;
     sprites: { animated: string; artwork: string; pixel: string; shiny: string };
-    stats: { label: string; value: number }[];
+    stats: (Stat & { label: string })[];
+    total: Stat;
     types: string[];
     weight: number;
 }
