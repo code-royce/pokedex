@@ -68,7 +68,6 @@ function GalleryView() {
     const drawnHeight = (pokemon: Pokemon) => STANDING_HEIGHTS[pokemon.id] ?? pokemon.height;
     const lineupIds = lines.flat(2);
     const tallest = Math.max(...lineupIds.map(id => drawnHeight(byId.get(id)!)));
-    const giant = lineupIds.map(id => byId.get(id)!).find(pokemon => drawnHeight(pokemon) === tallest);
 
     // Back returns to the same spot on the page and in the lineup.
     const lineup = useRef<HTMLDivElement>(null);
@@ -124,23 +123,28 @@ function GalleryView() {
                     </label>
                 ))}
                 <Toggle className="match" label="Match" options={['Any type', 'All types']} value={matchAll} onChange={setMatchAll} />
-                <Toggle label="View" options={['Grid', 'By evolution']} value={byLine} onChange={setByLine} />
-                {byLine && (
-                    <div className="choices" role="group" aria-label="Zoom">
-                        <button disabled={zoom === 1} aria-label="Zoom out" onClick={() => setZoom(zoom - 1)}>−</button>
-                        <span>{zoom}×</span>
-                        <button disabled={zoom === 4} aria-label="Zoom in" onClick={() => setZoom(zoom + 1)}>+</button>
-                    </div>
-                )}
+                <Toggle label="View" options={['Grid', 'Real sizes']} value={byLine} onChange={setByLine} />
             </div>
 
             {!pokemonList && <p>Loading...</p>}
             {pokemonList && (
-                <p className="count">
-                    {!byLine && `Showing ${shown.length} of ${genList.length}`}
-                    {byLine && giant && `${lines.length} evolution lines, drawn to scale. ${giant.name} is the tallest at ${giant.id in STANDING_HEIGHTS ? 'about ' : ''}${tallest / 10} m.`}
-                    {byLine && !giant && 'No evolution lines match.'}
-                </p>
+                <div className="count">
+                    <p>
+                        {!byLine && `Showing ${shown.length} of ${genList.length}`}
+                        {byLine && lines.length > 0 && `${lines.length} full evolution lines, drawn to scale.`}
+                        {byLine && lines.length === 0 && 'No evolution lines match.'}
+                    </p>
+
+                    {/* Zoom sits next to the lineup it changes. */}
+                    {byLine && (
+                        <div className="choices" role="group" aria-label="Zoom">
+                            <span>Zoom</span>
+                            <button disabled={zoom === 1} aria-label="Zoom out" onClick={() => setZoom(zoom - 1)}>−</button>
+                            <span>{zoom}×</span>
+                            <button disabled={zoom === 4} aria-label="Zoom in" onClick={() => setZoom(zoom + 1)}>+</button>
+                        </div>
+                    )}
+                </div>
             )}
 
             {!byLine && (

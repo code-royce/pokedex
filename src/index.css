@@ -280,10 +280,21 @@ button {
     }
 }
 
+/* The count, with zoom beside it when there's a lineup */
 .count {
+    align-items: center;
     color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
     font-size: 0.85rem;
+    gap: 8px 20px;
+    justify-content: center;
+    margin: 1em 0;
     text-align: center;
+
+    p {
+        margin: 0;
+    }
 }
 
 /* Three columns so the starter evolutions line up in rows. */
