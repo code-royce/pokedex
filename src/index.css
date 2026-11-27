@@ -82,15 +82,38 @@ nav {
 }
 
 .surprise {
+    align-items: center;
     background: none;
     border: none;
-    font-size: 1.25rem;
+    color: var(--header-txt);
+    display: inline-flex;
+    gap: 6px;
     padding: 0;
-    transition: transform 0.3s ease;
+
+    svg {
+        fill: var(--header-bg);
+        height: 1.1em;
+        stroke: currentColor;
+        stroke-width: 2;
+    }
 }
 
 .surprise:hover {
-    transform: rotate(180deg);
+    text-decoration: underline;
+
+    svg {
+        animation: wobble 0.5s ease-in-out;
+    }
+}
+
+@keyframes wobble {
+    25% {
+        transform: rotate(-15deg);
+    }
+
+    75% {
+        transform: rotate(15deg);
+    }
 }
 
 main {
@@ -459,12 +482,9 @@ button {
     .bar,
     .gallery a:hover img,
     .member:hover img,
-    .shiny {
+    .shiny,
+    .surprise:hover svg {
         animation: none;
         transition: none;
-    }
-
-    .surprise:hover {
-        transform: none;
     }
 }
