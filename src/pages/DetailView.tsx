@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { ABILITIES, TOTAL, UNOWN, dexNumber, usePokemon, type Stat } from '../pokemonAPI';
+import { ABILITIES, TOTAL, UNOWN, dexNumber, evolutionLine, miniSprite, usePokemon, type Evolution, type Stat } from '../pokemonAPI';
+import types from '../data/types.json';
+
+// Damage each attacking type does to each defending type. Missing means normal damage.
+const TYPE_CHART: Record<string, Record<string, number>> = types;
 
 // Highest possible base stat.
 const MAX_STAT = 255;
@@ -40,6 +44,41 @@ function Grade({ label, stat }: { label: string; stat: Stat }) {
 function feetAndInches(decimeters: number): string {
     const inches = Math.round(decimeters * 3.937);
     return `${Math.floor(inches / 12)}′ ${String(inches % 12).padStart(2, '0')}″`;
+}
+
+// Damage from each attacking type, with both of a Pokémon's types multiplied together.
+// Abilities like Levitate can change this, but they're left out.
+function damageFrom(defending: string[]): [string, number][] {
+    return Object.keys(TYPE_CHART).map(attacking => [
+        attacking,
+        defending.reduce((times, type) => times * (TYPE_CHART[type][attacking] ?? 1), 1),
+    ]);
+}
+
+// One step of the evolution strip: the arrow in, the Pokémon, then any branches stacked after it.
+function EvolutionStep({ current, evolution, first = false }: { current: number; evolution: Evolution; first?: boolean }) {
+    const sprite = <img src={miniSprite(evolution.id)} alt={evolution.name} />;
+
+    return (
+        <div className="evolution-step">
+            {!first && (
+                <span className="how">
+                    <span aria-hidden="true">›</span>
+                    {evolution.how}
+                </span>
+            )}
+            {evolution.id === current
+                ? <span className="mini current" aria-current="page">{sprite}</span>
+                : <Link className="mini" to={`/pokemon/${evolution.id}`}>{sprite}</Link>}
+            {evolution.next.length > 0 && (
+                <div className="evolution-next">
+                    {evolution.next.map(next => (
+                        <EvolutionStep key={next.id} current={current} evolution={next} />
+                    ))}
+                </div>
+            )}
+        </div>
+    );
 }
 
 // Single Pokémon view.
@@ -99,6 +138,12 @@ function DetailView() {
 
     const shiny = shinyId === pokemon.id;
     const image = shiny ? pokemon.sprites.shiny : pokemon.sprites.artwork;
+    const evolution = evolutionLine(pokemon.id);
+
+    // Strongest weaknesses first.
+    const damage = damageFrom(pokemon.types);
+    const weak = damage.filter(([, times]) => times > 1).sort((a, b) => b[1] - a[1]);
+    const immune = damage.filter(([, times]) => times === 0);
 
     // Switch between the two images and play the cry on every click.
     const handleImageClick = () => {
@@ -146,6 +191,12 @@ function DetailView() {
             </div>
             <p className="hint">{shiny ? '✦ Shiny' : 'Tap for its cry and shiny form'}</p>
 
+            {evolution && (
+                <div className="evolutions">
+                    <EvolutionStep current={pokemon.id} evolution={evolution} first />
+                </div>
+            )}
+
             <p className="entry">{pokemon.entry}</p>
 
             {/* Height and weight come back in decimeters and hectograms. */}
@@ -164,6 +215,28 @@ function DetailView() {
                         </details>
                     ))}
                 </dd>
+                <dt>Weak to</dt>
+                <dd>
+                    <ul className="types">
+                        {weak.map(([type, times]) => (
+                            <li key={type} style={{ '--type': `var(--${type})` } as CSSProperties}>
+                                {type}{times > 2 && <b> 4×</b>}
+                            </li>
+                        ))}
+                    </ul>
+                </dd>
+                {immune.length > 0 && (
+                    <>
+                        <dt>Immune to</dt>
+                        <dd>
+                            <ul className="types">
+                                {immune.map(([type]) => (
+                                    <li key={type} style={{ '--type': `var(--${type})` } as CSSProperties}>{type}</li>
+                                ))}
+                            </ul>
+                        </dd>
+                    </>
+                )}
             </dl>
 
             <ul className="stats">

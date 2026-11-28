@@ -554,14 +554,6 @@ button {
         margin: 8px 0 0;
     }
 
-    img {
-        cursor: pointer;
-        height: 250px;
-        image-rendering: pixelated;
-        object-fit: contain;
-        width: 250px;
-    }
-
     ul {
         list-style: none;
         padding: 0;
@@ -625,6 +617,14 @@ button {
         font-size: 0.85rem;
         margin: 4px 0 8px;
     }
+
+    /* Weaknesses and immunities wrap from the left */
+    .types {
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: start;
+        margin: 0;
+    }
 }
 
 .types {
@@ -649,6 +649,14 @@ button {
     background: none;
     border: none;
     padding: 0;
+
+    img {
+        cursor: pointer;
+        height: 250px;
+        image-rendering: pixelated;
+        object-fit: contain;
+        width: 250px;
+    }
 }
 
 .shiny {
@@ -666,6 +674,72 @@ button {
     color: var(--muted);
     font-size: 0.8rem;
     margin: 0;
+}
+
+/* Evolution Strip */
+/* Branches stack in a column after the Pokémon they split from. */
+.evolutions {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--std-pad);
+}
+
+.evolution-step {
+    align-items: center;
+    display: flex;
+    gap: 4px;
+}
+
+.evolution-next {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* The arrow, with how it evolves written under it. A set width keeps branch sprites in a column. */
+.how {
+    color: var(--muted);
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    text-align: center;
+    width: 72px;
+
+    span {
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+}
+
+/* The sprites have empty space around them, so crop it inside the circle */
+.mini {
+    background-color: var(--bg);
+    border: 2px solid transparent;
+    border-radius: 50%;
+    display: block;
+    flex: none;
+    height: 56px;
+    overflow: hidden;
+    width: 56px;
+
+    img {
+        height: 72px;
+        margin: -8px;
+        width: 72px;
+    }
+}
+
+/* Links only, so the current one keeps its ring */
+a.mini:hover {
+    border-color: var(--muted);
+}
+
+/* The Pokémon on screen, ringed in its type color */
+.current {
+    background-color: color-mix(in srgb, var(--type) 20%, var(--card));
+    border-color: var(--type);
 }
 
 .entry {
@@ -804,9 +878,30 @@ button {
     }
 
     /* Leave room for the arrows beside the artwork */
-    .detail img {
+    .sprite img {
         height: min(250px, 55vw);
         width: min(250px, 55vw);
+    }
+
+    /* Three evolution stages still fit in one row */
+    .evolution-step,
+    .evolution-next {
+        gap: 2px;
+    }
+
+    .how {
+        width: 50px;
+    }
+
+    .mini {
+        height: 48px;
+        width: 48px;
+
+        img {
+            height: 62px;
+            margin: -7px;
+            width: 62px;
+        }
     }
 }
 

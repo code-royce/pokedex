@@ -51,6 +51,20 @@ function stages(evolution: Evolution, depth = 0, result: number[][] = []): numbe
 }
 export const EVOLUTION_LINES = EVOLUTION_TREES.map(tree => stages(tree));
 
+function includes(evolution: Evolution, id: number): boolean {
+    return evolution.id === id || evolution.next.some(next => includes(next, id));
+}
+
+// The whole evolution line a Pokémon is in, or undefined if it doesn't evolve.
+export function evolutionLine(id: number): Evolution | undefined {
+    return EVOLUTION_TREES.find(tree => tree.next.length > 0 && includes(tree, id));
+}
+
+// The small front sprite, which every Pokémon has at the same address.
+export function miniSprite(id: number): string {
+    return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+}
+
 // Unown sprites by letter, A to Z, plus ?.
 export const UNOWN: Record<string, string> = unown;
 
