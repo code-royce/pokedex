@@ -38,6 +38,7 @@
     --muted: var(--mid-gray);
     --txt: var(--charcoal);
 
+    --belt-height: 64px;
     --header-height: 86px;
     --std-pad: 20px;
 }
@@ -47,6 +48,12 @@ body {
     color: var(--txt);
     font-family: system-ui, sans-serif;
     margin: 0;
+}
+
+/* Room at the bottom while the team belt shows */
+body:has(.belt) {
+    --belt-space: calc(var(--belt-height) + env(safe-area-inset-bottom));
+    padding-bottom: var(--belt-space);
 }
 
 a {
@@ -476,7 +483,7 @@ button {
         transparent calc(var(--ground) + 2px)
     ) local;
     container-type: size;
-    height: calc(100dvh - var(--header-height) - 2 * var(--std-pad));
+    height: calc(100dvh - var(--header-height) - var(--belt-space, 0px) - 2 * var(--std-pad));
     overflow: auto;
 }
 
@@ -918,6 +925,62 @@ a.mini:hover {
     right: var(--std-pad);
 }
 
+/* Team Belt */
+/* Red like the lid, fixed along the bottom and clear of a phone's home bar */
+.belt {
+    align-items: center;
+    background-color: var(--header-bg);
+    border-top: 4px solid var(--hinge-red);
+    bottom: 0;
+    box-sizing: border-box;
+    display: flex;
+    gap: 8px;
+    height: var(--belt-space);
+    justify-content: center;
+    left: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    position: fixed;
+    right: 0;
+    z-index: 5;
+
+    > span {
+        color: var(--header-txt);
+        font-family: var(--display-font);
+        font-weight: 700;
+        margin-right: 4px;
+    }
+
+    :focus-visible {
+        outline-color: var(--header-txt);
+    }
+}
+
+/* Round slots, cropping the empty space around each sprite */
+.slot {
+    background-color: var(--card);
+    border: 2px solid var(--charcoal);
+    border-radius: 50%;
+    flex: none;
+    height: 44px;
+    overflow: hidden;
+    width: 44px;
+
+    img {
+        height: 60px;
+        margin: -10px;
+        width: 60px;
+    }
+}
+
+a.slot:hover {
+    border-color: var(--header-txt);
+}
+
+.slot.empty {
+    background-color: transparent;
+    border: 2px dashed color-mix(in srgb, var(--white) 60%, transparent);
+}
+
 /* Narrow Phones */
 @media (max-width: 480px) {
     header {
@@ -986,6 +1049,22 @@ a.mini:hover {
             height: 62px;
             margin: -7px;
             width: 62px;
+        }
+    }
+
+    /* Six slots and the label fit at 344px with room to spare */
+    .belt {
+        gap: 4px;
+    }
+
+    .slot {
+        height: 34px;
+        width: 34px;
+
+        img {
+            height: 52px;
+            margin: -9px;
+            width: 52px;
         }
     }
 }

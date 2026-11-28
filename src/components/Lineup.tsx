@@ -24,8 +24,9 @@ function Lineup({ children, scrollKey, zoom }: Props) {
         element.scrollTop = element.scrollHeight;
 
         const handleWheel = (event: WheelEvent) => {
-            // The page scrolls first until the whole lineup is on screen.
-            if (element.getBoundingClientRect().bottom > window.innerHeight + 1) {
+            // The page scrolls first until the whole lineup is on screen, above the team belt's padding.
+            const visibleBottom = window.innerHeight - parseFloat(getComputedStyle(document.body).paddingBottom);
+            if (element.getBoundingClientRect().bottom > visibleBottom + 1) {
                 return;
             }
             const atEnd = event.deltaY > 0

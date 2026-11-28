@@ -60,6 +60,15 @@ export function evolutionLine(id: number): Evolution | undefined {
     return EVOLUTION_TREES.find(tree => tree.next.length > 0 && includes(tree, id));
 }
 
+function find(evolution: Evolution, id: number): Evolution | undefined {
+    return evolution.id === id ? evolution : evolution.next.map(next => find(next, id)).find(Boolean);
+}
+
+// Any Pokémon's name, from the evolution trees, which hold all of them.
+export function nameOf(id: number): string {
+    return EVOLUTION_TREES.map(tree => find(tree, id)).find(Boolean)?.name ?? '';
+}
+
 // The small front sprite, which every Pokémon has at the same address.
 export function miniSprite(id: number): string {
     return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;

@@ -1,4 +1,5 @@
 import { BrowserRouter, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
+import Belt from './components/Belt';
 import DetailView from './pages/DetailView';
 import GalleryView from './pages/GalleryView';
 import ListView from './pages/ListView';
@@ -62,6 +63,8 @@ function App() {
                     <Route path="/pokemon/:id" element={<DetailView />} />
                 </Routes>
             </main>
+
+            <Belt />
         </BrowserRouter>
     );
 }
