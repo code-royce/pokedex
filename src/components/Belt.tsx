@@ -14,7 +14,7 @@ function Belt() {
 
     return (
         <nav className="belt" aria-label="Your team">
-            <span>Team</span>
+            <Link className="team-link" to="/team">Team</Link>
             {team.map(id => (
                 <Link key={id} className="slot" to={`/pokemon/${id}`}>
                     <img src={miniSprite(id)} alt={nameOf(id)} />

@@ -3,6 +3,7 @@ import Belt from './components/Belt';
 import DetailView from './pages/DetailView';
 import GalleryView from './pages/GalleryView';
 import ListView from './pages/ListView';
+import TeamView from './pages/TeamView';
 import { generationRange, savedGeneration, useCatches } from './pokemonAPI';
 
 // Jump to a random Pokémon in the chosen generation.
@@ -61,6 +62,7 @@ function App() {
                     <Route path="/" element={<ListView />} />
                     <Route path="/gallery" element={<GalleryView />} />
                     <Route path="/pokemon/:id" element={<DetailView />} />
+                    <Route path="/team" element={<TeamView />} />
                 </Routes>
             </main>
 

@@ -1,10 +1,37 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { useScrollMemory } from '../pokemonAPI';
+import { Link } from 'react-router-dom';
+import { STANDING_HEIGHTS, drawnHeight, useScrollMemory, type Pokemon } from '../pokemonAPI';
 
 interface Props {
     children: ReactNode;
     scrollKey: string;
     zoom: number;
+}
+
+interface MemberProps {
+    faded?: boolean;
+    label: string;
+    pokemon: Pokemon;
+    tallest: number;
+}
+
+// One Pokémon standing on the ground, sized against the tallest in the lineup.
+export function Member({ faded = false, label, pokemon, tallest }: MemberProps) {
+    return (
+        <Link
+            className={faded ? 'member other-gen' : 'member'}
+            to={`/pokemon/${pokemon.id}`}
+            style={{
+                '--scale': drawnHeight(pokemon) / tallest,
+                '--figure-bottom': pokemon.figure.bottom,
+                '--figure-height': pokemon.figure.height,
+            } as CSSProperties}
+            title={`${pokemon.name}, ${pokemon.height / 10} m${pokemon.id in STANDING_HEIGHTS ? ' long' : ''}`}
+        >
+            <img src={pokemon.sprites.animated} alt="" loading="lazy" />
+            <span>{label}</span>
+        </Link>
+    );
 }
 
 // A screen-tall box with one row on shared ground that scrolls sideways.

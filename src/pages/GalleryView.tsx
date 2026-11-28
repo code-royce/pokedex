@@ -1,10 +1,10 @@
 import { Fragment, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import GenerationPicker from '../components/GenerationPicker';
-import Lineup from '../components/Lineup';
+import Lineup, { Member } from '../components/Lineup';
 import Toggle from '../components/Toggle';
 import Trainer from '../components/Trainer';
-import { ALL, EVOLUTION_LINES, STANDING_HEIGHTS, useGeneration, usePokemonList, useScrollMemory, useVisitState, type Pokemon } from '../pokemonAPI';
+import { ALL, EVOLUTION_LINES, drawnHeight, useGeneration, usePokemonList, useScrollMemory, useVisitState, type Pokemon } from '../pokemonAPI';
 
 // Image gallery of one generation, or all of them.
 function GalleryView() {
@@ -66,8 +66,7 @@ function GalleryView() {
             .sort((a, b) => firstInGen(a) - firstInGen(b))
         : [];
 
-    // Everyone in the lineup shares one scale, set by the tallest. Long ones count at their standing height.
-    const drawnHeight = (pokemon: Pokemon) => STANDING_HEIGHTS[pokemon.id] ?? pokemon.height;
+    // Everyone in the lineup shares one scale, set by the tallest.
     const lineupIds = lines.flat(2);
     const tallest = Math.max(...lineupIds.map(id => drawnHeight(byId.get(id)!)));
 
@@ -146,20 +145,13 @@ function GalleryView() {
                                     <Fragment key={stage[0]}>
                                         {i > 0 && <span className="step">›</span>}
                                         {stage.map(id => byId.get(id)!).map(pokemon => (
-                                            <Link
+                                            <Member
                                                 key={pokemon.id}
-                                                className={inGen(pokemon) ? 'member' : 'member other-gen'}
-                                                to={`/pokemon/${pokemon.id}`}
-                                                style={{
-                                                    '--scale': drawnHeight(pokemon) / tallest,
-                                                    '--figure-bottom': pokemon.figure.bottom,
-                                                    '--figure-height': pokemon.figure.height,
-                                                } as CSSProperties}
-                                                title={`${pokemon.name}, ${pokemon.height / 10} m${pokemon.id in STANDING_HEIGHTS ? ' long' : ''}`}
-                                            >
-                                                <img src={pokemon.sprites.animated} alt="" loading="lazy" />
-                                                <span>{pokemon.name}{!inGen(pokemon) && ` · Gen ${pokemon.generation}`}</span>
-                                            </Link>
+                                                faded={!inGen(pokemon)}
+                                                label={inGen(pokemon) ? pokemon.name : `${pokemon.name} · Gen ${pokemon.generation}`}
+                                                pokemon={pokemon}
+                                                tallest={tallest}
+                                            />
                                         ))}
                                     </Fragment>
                                 ))}

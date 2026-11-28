@@ -532,12 +532,13 @@ button {
 .member {
     text-decoration: none;
 
-    /* Scale the Pokémon, not the image around it */
+    /* Scale the Pokémon, not the image around it, and trim the empty space above and below */
     img {
         --size: calc(var(--scale) * var(--stage) * var(--zoom) / var(--figure-height));
         height: var(--size);
         image-rendering: pixelated;
         margin-bottom: calc(var(--size) * var(--figure-bottom) * -1);
+        margin-top: calc(var(--size) * (1 - var(--figure-height) - var(--figure-bottom)) * -1);
     }
 }
 
@@ -943,11 +944,16 @@ a.mini:hover {
     right: 0;
     z-index: 5;
 
-    > span {
+    .team-link {
         color: var(--header-txt);
         font-family: var(--display-font);
         font-weight: 700;
         margin-right: 4px;
+        text-decoration: none;
+    }
+
+    .team-link:hover {
+        text-decoration: underline;
     }
 
     :focus-visible {
@@ -979,6 +985,217 @@ a.slot:hover {
 .slot.empty {
     background-color: transparent;
     border: 2px dashed color-mix(in srgb, var(--white) 60%, transparent);
+}
+
+/* Team View */
+.team {
+    h2 {
+        margin-top: 0;
+    }
+
+    h3 {
+        font-family: var(--display-font);
+        margin: 32px 0 12px;
+    }
+
+    /* Shorter than the gallery's, so the chart shows below it */
+    .lineup {
+        height: min(420px, 60dvh);
+    }
+
+    /* Six Pokémon and you, not whole families, so they stand closer */
+    .lineup-row {
+        gap: 16px;
+    }
+}
+
+.trainer-settings {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-bottom: var(--std-pad);
+
+    label {
+        align-items: center;
+        display: flex;
+        gap: 4px;
+    }
+}
+
+/* Tap a Pokémon to compare it with the team average */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    button {
+        align-items: center;
+        border-radius: 999px;
+        display: flex;
+        gap: 4px;
+        padding: 2px 12px 2px 2px;
+    }
+
+    button[aria-pressed='true'] {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: var(--white);
+    }
+
+    img {
+        height: 32px;
+        margin: -4px 0;
+        width: 32px;
+    }
+}
+
+/* Gray for the team, red for the one picked */
+.legend {
+    display: flex;
+    font-size: 0.85rem;
+    gap: 16px;
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+
+    li::before {
+        border-radius: 2px;
+        content: '';
+        display: inline-block;
+        height: 10px;
+        margin-right: 6px;
+        width: 10px;
+    }
+
+    .average::before {
+        background-color: var(--mid-gray);
+    }
+
+    .selected::before {
+        background-color: var(--accent);
+    }
+}
+
+.plot {
+    margin: 0 auto;
+    max-width: 380px;
+    position: relative;
+
+    svg {
+        display: block;
+        overflow: visible;
+    }
+
+    text {
+        fill: var(--muted);
+        font-size: 11px;
+    }
+
+    .ring {
+        fill: none;
+        stroke: color-mix(in srgb, var(--txt) 12%, transparent);
+        stroke-width: 1;
+    }
+
+    polygon:not(.ring) {
+        fill-opacity: 0.15;
+        stroke-linejoin: round;
+        stroke-width: 2;
+    }
+
+    .average {
+        fill: var(--mid-gray);
+        stroke: var(--mid-gray);
+    }
+
+    .selected {
+        fill: var(--accent);
+        stroke: var(--accent);
+    }
+
+    /* A ring the color of the card keeps overlapping dots apart */
+    .dot {
+        stroke: var(--card);
+        stroke-width: 2;
+    }
+
+    .hit {
+        fill: transparent;
+        stroke: none;
+    }
+
+    .hit:focus-visible {
+        outline: none;
+        stroke: var(--txt);
+        stroke-width: 2;
+    }
+}
+
+.tip {
+    background-color: var(--txt);
+    border-radius: 4px;
+    color: var(--white);
+    font-size: 0.8rem;
+    margin: 0;
+    padding: 4px 8px;
+    pointer-events: none;
+    position: absolute;
+    transform: translate(-50%, calc(-100% - 10px));
+    white-space: nowrap;
+}
+
+/* Scrolls sideways on its own if it's wider than a phone */
+.stat-table {
+    font-size: 0.85rem;
+    margin-top: 12px;
+    overflow-x: auto;
+
+    summary {
+        cursor: pointer;
+    }
+
+    table {
+        border-collapse: collapse;
+        margin-top: 8px;
+    }
+
+    th,
+    td {
+        border-bottom: 1px solid color-mix(in srgb, var(--txt) 12%, transparent);
+        padding: 4px 8px;
+        text-align: right;
+    }
+
+    tbody th {
+        font-weight: normal;
+        text-align: left;
+    }
+
+    td {
+        font-variant-numeric: tabular-nums;
+    }
+
+    tr:last-child {
+        font-weight: bold;
+    }
+}
+
+/* A type nobody resists is dashed and pale */
+.coverage {
+    .types {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        list-style: none;
+        padding: 0;
+    }
+
+    .gap {
+        background: none;
+        border: 1px dashed var(--muted);
+        color: var(--muted);
+    }
 }
 
 /* Narrow Phones */

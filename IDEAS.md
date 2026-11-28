@@ -18,4 +18,7 @@ Possible upgrades and why.
 - **Faint 1 m gridlines in the lineup**, so heights read in meters at a glance alongside Wade.
 - **Keep the list's search and sort on Back.** Scroll position comes back, but the search box resets, so you land on the right spot in a different list.
 - **Forms.** Megas, regional forms (Alolan Vulpix) and Gigantamax are left out. They'd need a second pass over `/pokemon-form` and a way to show them without cluttering the lines.
+- **Catch from the list and gallery.** A small Poké Ball toggle on each row or sprite, so a team can be built without opening every detail page.
+- **Offensive coverage.** The team page shows which types the team resists. Showing which types it hits hard needs each Pokémon's moves, which the data doesn't have yet.
+- **Duplicate team members.** Two Pikachu on one team. The store keeps ids, so it would need a slot number for each member instead.
 - **Teams with logins and AI advice.** Needs a small backend, since GitHub Pages only serves files. The Claude API key must stay on the server. With kids as users, start with several named teams saved in the browser and shared by link, before any accounts.

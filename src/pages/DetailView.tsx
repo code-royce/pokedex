@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { ABILITIES, TEAM_SIZE, TOTAL, UNOWN, catchPokemon, dexNumber, evolutionLine, miniSprite, releasePokemon, usePokemon, useTeam, type Evolution, type Stat } from '../pokemonAPI';
-import types from '../data/types.json';
-
-// Damage each attacking type does to each defending type. Missing means normal damage.
-const TYPE_CHART: Record<string, Record<string, number>> = types;
+import { ABILITIES, TEAM_SIZE, TOTAL, UNOWN, catchPokemon, damageFrom, dexNumber, evolutionLine, miniSprite, releasePokemon, usePokemon, useTeam, type Evolution, type Stat } from '../pokemonAPI';
 
 // Highest possible base stat.
 const MAX_STAT = 255;
@@ -44,15 +40,6 @@ function Grade({ label, stat }: { label: string; stat: Stat }) {
 function feetAndInches(decimeters: number): string {
     const inches = Math.round(decimeters * 3.937);
     return `${Math.floor(inches / 12)}′ ${String(inches % 12).padStart(2, '0')}″`;
-}
-
-// Damage from each attacking type, with both of a Pokémon's types multiplied together.
-// Abilities like Levitate can change this, but they're left out.
-function damageFrom(defending: string[]): [string, number][] {
-    return Object.keys(TYPE_CHART).map(attacking => [
-        attacking,
-        defending.reduce((times, type) => times * (TYPE_CHART[type][attacking] ?? 1), 1),
-    ]);
 }
 
 // One step of the evolution strip: the arrow in, the Pokémon, then any branches stacked after it.

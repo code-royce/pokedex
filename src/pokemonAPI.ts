@@ -3,6 +3,7 @@ import { useNavigationType } from 'react-router-dom';
 import abilities from './data/abilities.json';
 import evolutions from './data/evolutions.json';
 import gen1 from './data/gen-1.json';
+import types from './data/types.json';
 import unown from './data/unown.json';
 
 // A base stat. rank is the percent of all Pokémon with a lower value; best marks the highest of all.
@@ -98,6 +99,23 @@ export const STANDING_HEIGHTS: Record<number, number> = {
     977: 40,    // Dondozo
 };
 
+// How tall to draw a Pokémon in a lineup. Long ones count at their standing height.
+export function drawnHeight(pokemon: Pokemon): number {
+    return STANDING_HEIGHTS[pokemon.id] ?? pokemon.height;
+}
+
+// Damage each attacking type does to each defending type. Missing means normal damage.
+export const TYPE_CHART: Record<string, Record<string, number>> = types;
+
+// Damage from each attacking type, with both of a Pokémon's types multiplied together.
+// Abilities like Levitate can change this, but they're left out.
+export function damageFrom(defending: string[]): [string, number][] {
+    return Object.keys(TYPE_CHART).map(attacking => [
+        attacking,
+        defending.reduce((times, type) => times * (TYPE_CHART[type][attacking] ?? 1), 1),
+    ]);
+}
+
 // First id in each generation. 0 means all of them.
 const GENERATION_STARTS = [1, 152, 252, 387, 494, 650, 722, 810, 906];
 export const GENERATIONS = GENERATION_STARTS.map((_, i) => i + 1);
@@ -174,16 +192,26 @@ export function usePokemon(id = ''): Pokemon | null | undefined {
     ) ?? null;
 }
 
-// State kept for the visit, so it survives a trip to a detail page.
-export function useVisitState<T>(key: string, initial: T): [T, (value: T) => void] {
-    const [value, setValue] = useState<T>(() => JSON.parse(sessionStorage.getItem(key) ?? 'null') ?? initial);
+// State that's also written to browser storage, so it comes back later.
+function useStoredState<T>(storage: Storage, key: string, initial: T): [T, (value: T) => void] {
+    const [value, setValue] = useState<T>(() => JSON.parse(storage.getItem(key) ?? 'null') ?? initial);
 
     function save(next: T) {
-        sessionStorage.setItem(key, JSON.stringify(next));
+        storage.setItem(key, JSON.stringify(next));
         setValue(next);
     }
 
     return [value, save];
+}
+
+// State kept for the visit, so it survives a trip to a detail page.
+export function useVisitState<T>(key: string, initial: T): [T, (value: T) => void] {
+    return useStoredState(sessionStorage, key, initial);
+}
+
+// State kept between visits, like the trainer's height.
+export function useSavedState<T>(key: string, initial: T): [T, (value: T) => void] {
+    return useStoredState(localStorage, key, initial);
 }
 
 // Back returns the page, or a scrolling box in it, to where it was.
