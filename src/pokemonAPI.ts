@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type RefObject } from 'react';
 import { useNavigationType } from 'react-router-dom';
 import abilities from './data/abilities.json';
 import evolutions from './data/evolutions.json';
@@ -214,4 +214,46 @@ export const useGeneration = () => useVisitState('gen', 1);
 
 export function savedGeneration(): number {
     return JSON.parse(sessionStorage.getItem('gen') ?? '1');
+}
+
+// The team: up to 6 ids, no repeats, kept in the browser between visits.
+export const TEAM_SIZE = 6;
+const readTeam = (): number[] => JSON.parse(localStorage.getItem('team') ?? '[]');
+let team = readTeam();
+const listeners = new Set<() => void>();
+
+function saveTeam(next: number[]) {
+    team = next;
+    localStorage.setItem('team', JSON.stringify(next));
+    listeners.forEach(listener => listener());
+}
+
+export function catchPokemon(id: number) {
+    if (!team.includes(id) && team.length < TEAM_SIZE) {
+        saveTeam(team.concat(id));
+    }
+}
+
+export function releasePokemon(id: number) {
+    saveTeam(team.filter(member => member !== id));
+}
+
+// Another tab changed the team, so pick up its copy.
+window.addEventListener('storage', (event) => {
+    if (event.key === 'team') {
+        team = readTeam();
+        listeners.forEach(listener => listener());
+    }
+});
+
+// React re-renders every component using the team when it changes.
+function subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => {
+        listeners.delete(listener);
+    };
+}
+
+export function useTeam(): number[] {
+    return useSyncExternalStore(subscribe, () => team);
 }
