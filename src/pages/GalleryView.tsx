@@ -1,7 +1,9 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import GenerationPicker from '../components/GenerationPicker';
+import Lineup from '../components/Lineup';
 import Toggle from '../components/Toggle';
+import Trainer from '../components/Trainer';
 import { ALL, EVOLUTION_LINES, STANDING_HEIGHTS, useGeneration, usePokemonList, useScrollMemory, useVisitState, type Pokemon } from '../pokemonAPI';
 
 // Image gallery of one generation, or all of them.
@@ -69,37 +71,8 @@ function GalleryView() {
     const lineupIds = lines.flat(2);
     const tallest = Math.max(...lineupIds.map(id => drawnHeight(byId.get(id)!)));
 
-    // Back returns to the same spot on the page and in the lineup.
-    const lineup = useRef<HTMLDivElement>(null);
+    // Back returns to the same spot on the page.
     useScrollMemory('galleryScroll', pokemonList !== undefined);
-    useScrollMemory('lineupScroll', byLine && lines.length > 0, lineup);
-
-    // Mouse wheels scroll the lineup sideways until it runs out.
-    useEffect(() => {
-        const element = lineup.current;
-        if (!element) {
-            return;
-        }
-
-        // Start at the ground, where everyone's feet are.
-        element.scrollTop = element.scrollHeight;
-
-        const handleWheel = (event: WheelEvent) => {
-            // The page scrolls first until the whole lineup is on screen.
-            if (element.getBoundingClientRect().bottom > window.innerHeight + 1) {
-                return;
-            }
-            const atEnd = event.deltaY > 0
-                ? element.scrollLeft + element.clientWidth >= element.scrollWidth
-                : element.scrollLeft <= 0;
-            if (Math.abs(event.deltaY) > Math.abs(event.deltaX) && !atEnd) {
-                element.scrollLeft += event.deltaY;
-                event.preventDefault();
-            }
-        };
-        element.addEventListener('wheel', handleWheel, { passive: false });
-        return () => element.removeEventListener('wheel', handleWheel);
-    }, [byLine, pokemonList, zoom]);
 
     return (
         <div>
@@ -163,60 +136,37 @@ function GalleryView() {
 
             {/* One lineup on shared ground, each sprite sized by its real height. */}
             {byLine && lines.length > 0 && (
-                <div ref={lineup} className="lineup" style={{ '--zoom': zoom } as CSSProperties}>
-                    <div className="lineup-row">
-                        {lines.map((line, lineIndex) => (
-                            <Fragment key={line[0][0]}>
-                                {/* Trainer kid Wade, 4′ 4″, for scale before the first family and every 6th after. */}
-                                {lineIndex % 6 === 0 && (
-                                    <div className="trainer" aria-hidden="true" style={{ '--scale': 13.2 / tallest } as CSSProperties}>
-                                        <svg viewBox="0 4 60 128">
-                                            <path d="M20 13 L14 17 L20 19 L15 24 L22 22 Z" />
-                                            <path d="M19 15 A11 11 0 0 1 41 15 Z" />
-                                            <path d="M38 12 H50 A2.5 2.5 0 0 1 50 17 H38 Z" />
-                                            <circle cx="30" cy="18" r="10" />
-                                            <rect x="26" y="26" width="8" height="7" />
-                                            <rect x="9" y="33" width="13" height="27" rx="4" />
-                                            <path d="M18 32 Q30 29 42 32 L49 45 L43 48 L41 43 V64 H19 V43 L17 48 L11 45 Z" />
-                                            <rect x="11" y="46" width="6" height="24" rx="3" />
-                                            <rect x="43" y="46" width="6" height="24" rx="3" />
-                                            <circle cx="46" cy="73" r="4.5" />
-                                            <path d="M19 62 H41 L42 86 H32 L30 76 L28 86 H18 Z" />
-                                            <rect x="20" y="84" width="7" height="38" rx="3" />
-                                            <rect x="33" y="84" width="7" height="38" rx="3" />
-                                            <rect x="16" y="120" width="12" height="12" rx="3" />
-                                            <rect x="32" y="120" width="13" height="12" rx="3" />
-                                        </svg>
-                                        <span>Trainer kid Wade, 4′ 4″</span>
-                                    </div>
-                                )}
-                                <div className="family">
-                                    {line.map((stage, i) => (
-                                        <Fragment key={stage[0]}>
-                                            {i > 0 && <span className="step">›</span>}
-                                            {stage.map(id => byId.get(id)!).map(pokemon => (
-                                                <Link
-                                                    key={pokemon.id}
-                                                    className={inGen(pokemon) ? 'member' : 'member other-gen'}
-                                                    to={`/pokemon/${pokemon.id}`}
-                                                    style={{
-                                                        '--scale': drawnHeight(pokemon) / tallest,
-                                                        '--figure-bottom': pokemon.figure.bottom,
-                                                        '--figure-height': pokemon.figure.height,
-                                                    } as CSSProperties}
-                                                    title={`${pokemon.name}, ${pokemon.height / 10} m${pokemon.id in STANDING_HEIGHTS ? ' long' : ''}`}
-                                                >
-                                                    <img src={pokemon.sprites.animated} alt="" loading="lazy" />
-                                                    <span>{pokemon.name}{!inGen(pokemon) && ` · Gen ${pokemon.generation}`}</span>
-                                                </Link>
-                                            ))}
-                                        </Fragment>
-                                    ))}
-                                </div>
-                            </Fragment>
-                        ))}
-                    </div>
-                </div>
+                <Lineup scrollKey="lineupScroll" zoom={zoom}>
+                    {lines.map((line, lineIndex) => (
+                        <Fragment key={line[0][0]}>
+                            {/* Trainer kid Wade, 4′ 4″ (13.2 dm), for scale before the first family and every 6th after. */}
+                            {lineIndex % 6 === 0 && <Trainer label="Trainer kid Wade, 4′ 4″" scale={13.2 / tallest} />}
+                            <div className="family">
+                                {line.map((stage, i) => (
+                                    <Fragment key={stage[0]}>
+                                        {i > 0 && <span className="step">›</span>}
+                                        {stage.map(id => byId.get(id)!).map(pokemon => (
+                                            <Link
+                                                key={pokemon.id}
+                                                className={inGen(pokemon) ? 'member' : 'member other-gen'}
+                                                to={`/pokemon/${pokemon.id}`}
+                                                style={{
+                                                    '--scale': drawnHeight(pokemon) / tallest,
+                                                    '--figure-bottom': pokemon.figure.bottom,
+                                                    '--figure-height': pokemon.figure.height,
+                                                } as CSSProperties}
+                                                title={`${pokemon.name}, ${pokemon.height / 10} m${pokemon.id in STANDING_HEIGHTS ? ' long' : ''}`}
+                                            >
+                                                <img src={pokemon.sprites.animated} alt="" loading="lazy" />
+                                                <span>{pokemon.name}{!inGen(pokemon) && ` · Gen ${pokemon.generation}`}</span>
+                                            </Link>
+                                        ))}
+                                    </Fragment>
+                                ))}
+                            </div>
+                        </Fragment>
+                    ))}
+                </Lineup>
             )}
         </div>
     );
