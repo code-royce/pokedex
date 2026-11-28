@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import GenerationPicker from '../components/GenerationPicker';
 import Toggle from '../components/Toggle';
-import { useGeneration, usePokemonList, useScrollMemory } from '../pokemonAPI';
+import { UNOWN, dexNumber, useGeneration, usePokemonList, useScrollMemory } from '../pokemonAPI';
 
 // List of one generation, or all of them.
 function ListView() {
@@ -62,21 +62,41 @@ function ListView() {
             </select>
             <Toggle className="order" label="Order" options={['Ascending', 'Descending']} value={!ascending} onChange={descending => setAscending(!descending)} />
             <ul className="pokemon-list">
-                {shown.map(pokemon => (
-                    <li key={pokemon.id}>
-                        <Link to={`/pokemon/${pokemon.id}`}>
-                            <img
-                                src={pokemon.sprites.pixel}
-                                alt=""
-                                loading="lazy"
-                            />
-                            #{pokemon.id} {pokemon.name}
-                        </Link>
-                    </li>
-                ))}
+                {shown.map((pokemon, i) => {
+                    // Sorted by name, each new first letter gets a heading.
+                    const letter = pokemon.name[0].toUpperCase();
+                    const newLetter = sortBy === 'name' && letter !== shown[i - 1]?.name[0].toUpperCase();
+
+                    return (
+                        <Fragment key={pokemon.id}>
+                            {newLetter && (
+                                <li className="letter">
+                                    {UNOWN[letter] && <img src={UNOWN[letter]} alt="" />}
+                                    {letter}
+                                </li>
+                            )}
+                            <li>
+                                <Link to={`/pokemon/${pokemon.id}`}>
+                                    <img
+                                        src={pokemon.sprites.pixel}
+                                        alt=""
+                                        loading="lazy"
+                                    />
+                                    <span className="number">{dexNumber(pokemon.id)}</span>
+                                    {pokemon.name}
+                                </Link>
+                            </li>
+                        </Fragment>
+                    );
+                })}
             </ul>
             {!pokemonList && <p>Loading...</p>}
-            {pokemonList && shown.length === 0 && <p className="empty">No Pokémon match “{search}”.</p>}
+            {pokemonList && shown.length === 0 && (
+                <p className="empty">
+                    <img src={UNOWN['?']} alt="" />
+                    No Pokémon match “{search}”.
+                </p>
+            )}
         </div>
     );
 }

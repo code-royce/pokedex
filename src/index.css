@@ -279,6 +279,14 @@ button {
 .empty {
     color: var(--muted);
     text-align: center;
+
+    /* Unown ? above the message */
+    img {
+        display: block;
+        image-rendering: pixelated;
+        margin: 0 auto;
+        width: 96px;
+    }
 }
 
 /* List View */
@@ -296,25 +304,43 @@ button {
     list-style: none;
     padding: 0;
 
+    /* Block-level, so no line box adds space under each row */
     a {
         align-items: center;
-        display: inline-flex;
-        gap: 8px;
-        padding: 2px 0;
+        display: flex;
+        gap: 12px;
         text-decoration: none;
-        text-transform: capitalize;
+        width: fit-content;
     }
 
     a:hover {
         color: var(--accent);
     }
 
+    /* The sprites have empty space around them, so let rows overlap it */
     img {
         height: 96px;
         image-rendering: pixelated;
         margin: -16px 0;
         width: 96px;
     }
+
+    /* Same width for every number, so the names line up */
+    .number {
+        min-width: 3.4em;
+    }
+}
+
+/* Letter groups when sorted by name, each with its Unown */
+.letter {
+    align-items: center;
+    border-bottom: 1px solid color-mix(in srgb, var(--txt) 15%, transparent);
+    display: flex;
+    font-family: var(--display-font);
+    font-size: 1.5rem;
+    font-weight: 700;
+    gap: 4px;
+    margin: 24px 0 8px;
 }
 
 /* Gallery View */
@@ -524,6 +550,10 @@ button {
         margin: 0;
     }
 
+    .number {
+        margin: 8px 0 0;
+    }
+
     img {
         cursor: pointer;
         height: 250px;
@@ -538,12 +568,12 @@ button {
     }
 }
 
+/* Pokédex numbers, in the list and on the card */
 .number {
     color: var(--muted);
     font-family: var(--display-font);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
-    margin: 8px 0 0;
 }
 
 .category {

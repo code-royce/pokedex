@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { ABILITIES, TOTAL, dexNumber, usePokemon, type Stat } from '../pokemonAPI';
+import { ABILITIES, TOTAL, UNOWN, dexNumber, usePokemon, type Stat } from '../pokemonAPI';
 
 // Highest possible base stat.
 const MAX_STAT = 255;
@@ -89,7 +89,12 @@ function DetailView() {
     }
 
     if (!pokemon) {
-        return <p className="empty">No Pokémon found for “{id}”. <Link to="/">Back to the list</Link></p>;
+        return (
+            <p className="empty">
+                <img src={UNOWN['?']} alt="" />
+                No Pokémon found for “{id}”. <Link to="/">Back to the list</Link>
+            </p>
+        );
     }
 
     const shiny = shinyId === pokemon.id;

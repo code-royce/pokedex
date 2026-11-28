@@ -3,6 +3,7 @@ import { useNavigationType } from 'react-router-dom';
 import abilities from './data/abilities.json';
 import evolutions from './data/evolutions.json';
 import gen1 from './data/gen-1.json';
+import unown from './data/unown.json';
 
 // A base stat. rank is the percent of all Pokémon with a lower value; best marks the highest of all.
 export interface Stat {
@@ -49,6 +50,9 @@ function stages(evolution: Evolution, depth = 0, result: number[][] = []): numbe
     return result;
 }
 export const EVOLUTION_LINES = EVOLUTION_TREES.map(tree => stages(tree));
+
+// Unown sprites by letter, A to Z, plus ?.
+export const UNOWN: Record<string, string> = unown;
 
 // Ability names and in-game descriptions, by slug, e.g. "lightning-rod".
 export const ABILITIES: Record<string, { name: string; text: string }> = abilities;
