@@ -81,6 +81,11 @@ export const TOTAL = 1025;
 const files = import.meta.glob<{ default: Pokemon[] }>(['./data/gen-*.json', '!./data/gen-1.json']);
 const loaded = new Map<number, Pokemon[]>([[1, gen1]]);
 
+// Zero-padded like the books, e.g. #0025.
+export function dexNumber(id: number): string {
+    return `#${String(id).padStart(4, '0')}`;
+}
+
 export function generationOf(id: number): number {
     return GENERATION_STARTS.findLastIndex(start => id >= start) + 1;
 }

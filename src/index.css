@@ -521,7 +521,7 @@ button {
     text-align: center;
 
     h2 {
-        text-transform: capitalize;
+        margin: 0;
     }
 
     img {
@@ -535,6 +535,65 @@ button {
     ul {
         list-style: none;
         padding: 0;
+    }
+}
+
+.number {
+    color: var(--muted);
+    font-family: var(--display-font);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    margin: 8px 0 0;
+}
+
+.category {
+    color: var(--muted);
+    margin: 4px 0 16px;
+}
+
+/* Gold, like an S grade */
+.badge {
+    background-color: var(--electric);
+    border: 1.5px solid var(--txt);
+    border-radius: 999px;
+    color: var(--txt);
+    font-size: 0.75rem;
+    font-weight: bold;
+    margin-left: 8px;
+    padding: 1px 8px;
+}
+
+/* Facts table, with thin lines between rows */
+.facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    margin: var(--std-pad) 0;
+    text-align: left;
+
+    dt,
+    dd {
+        border-top: 1px solid color-mix(in srgb, var(--txt) 15%, transparent);
+        padding: 8px 0;
+    }
+
+    dt {
+        color: var(--muted);
+        font-size: 0.85rem;
+        padding-right: var(--std-pad);
+    }
+
+    dd {
+        margin: 0;
+    }
+
+    summary {
+        cursor: pointer;
+    }
+
+    details p {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin: 4px 0 8px;
     }
 }
 

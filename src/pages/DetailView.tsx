@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { ABILITIES, TOTAL, usePokemon, type Stat } from '../pokemonAPI';
+import { ABILITIES, TOTAL, dexNumber, usePokemon, type Stat } from '../pokemonAPI';
 
 // Highest possible base stat.
 const MAX_STAT = 255;
@@ -118,7 +118,14 @@ function DetailView() {
             onTouchStart={event => { touchX.current = event.touches[0].clientX; }}
             onTouchEnd={handleTouchEnd}
         >
-            <h2>#{pokemon.id} {pokemon.name}</h2>
+            {/* Number, name and category, like the books. */}
+            <p className="number">{dexNumber(pokemon.id)}</p>
+            <h2>{pokemon.name}</h2>
+            <p className="category">
+                {pokemon.category}
+                {pokemon.legendary && <span className="badge">Legendary</span>}
+                {pokemon.mythical && <span className="badge">Mythical</span>}
+            </p>
             <ul className="types">
                 {pokemon.types.map(type => (
                     <li key={type} style={{ '--type': `var(--${type})` } as CSSProperties}>{type}</li>
@@ -137,11 +144,22 @@ function DetailView() {
             <p className="entry">{pokemon.entry}</p>
 
             {/* Height and weight come back in decimeters and hectograms. */}
-            <ul className="facts">
-                <li>Height: {feetAndInches(pokemon.height)} ({pokemon.height / 10} m)</li>
-                <li>Weight: {(pokemon.weight * 2.20462 / 10).toFixed(1)} lbs ({pokemon.weight / 10} kg)</li>
-                <li>Abilities: {pokemon.abilities.map(slug => ABILITIES[slug].name).join(', ')}</li>
-            </ul>
+            <dl className="facts">
+                <dt>Height</dt>
+                <dd>{feetAndInches(pokemon.height)} ({pokemon.height / 10} m)</dd>
+                <dt>Weight</dt>
+                <dd>{(pokemon.weight * 2.20462 / 10).toFixed(1)} lbs ({pokemon.weight / 10} kg)</dd>
+                <dt>Abilities</dt>
+                <dd>
+                    {/* Tap an ability to read what it does. */}
+                    {pokemon.abilities.map(slug => (
+                        <details key={slug}>
+                            <summary>{ABILITIES[slug].name}</summary>
+                            <p>{ABILITIES[slug].text}</p>
+                        </details>
+                    ))}
+                </dd>
+            </dl>
 
             <ul className="stats">
                 {pokemon.stats.map(stat => (
