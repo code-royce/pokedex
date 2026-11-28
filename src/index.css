@@ -64,9 +64,22 @@ h2 {
     font-family: var(--display-font);
 }
 
+/* Pokédex Lid */
+/* The bottom edge steps up after the lens and name, like the device's hinge. */
 header {
+    --hinge: 14px;
+    --rim: 4px;
+    --step: 260px;
     align-items: center;
-    background-color: var(--header-bg);
+    background-color: var(--hinge-red);
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--hinge)),
+        calc(var(--step) + var(--hinge)) calc(100% - var(--hinge)),
+        var(--step) 100%,
+        0 100%
+    );
     color: var(--header-txt);
     display: flex;
     height: var(--header-height);
@@ -75,6 +88,28 @@ header {
     position: sticky;
     top: 0;
     z-index: 5;
+
+    /* The red face, a little smaller so a darker rim shows along the edge */
+    &::before {
+        background-color: var(--header-bg);
+        clip-path: polygon(
+            0 0,
+            100% 0,
+            100% calc(100% - var(--hinge) - var(--rim)),
+            calc(var(--step) + var(--hinge)) calc(100% - var(--hinge) - var(--rim)),
+            var(--step) calc(100% - var(--rim)),
+            0 calc(100% - var(--rim))
+        );
+        content: '';
+        inset: 0;
+        position: absolute;
+        z-index: -1;
+    }
+
+    nav {
+        align-self: stretch;
+        padding-bottom: var(--hinge);
+    }
 
     a {
         color: var(--header-txt);
@@ -96,7 +131,52 @@ header {
 }
 
 h1 {
+    line-height: 1;
     margin: 0;
+}
+
+.lid {
+    align-items: center;
+    display: flex;
+    gap: 14px;
+}
+
+/* A glassy blue lens in a white ring */
+.lens {
+    background:
+        radial-gradient(circle at 32% 32%, var(--white) 0 10%, transparent 11%),
+        radial-gradient(circle at 40% 40%, var(--lens-blue) 50%, color-mix(in srgb, var(--lens-blue) 55%, var(--charcoal)));
+    border: 4px solid var(--white);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--charcoal);
+    height: 46px;
+    width: 46px;
+}
+
+/* Red, yellow and green lights */
+.leds {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+
+    span {
+        border: 1.5px solid var(--charcoal);
+        border-radius: 50%;
+        height: 9px;
+        width: 9px;
+    }
+
+    span:nth-child(1) {
+        background-color: color-mix(in srgb, var(--poke-red) 55%, var(--white));
+    }
+
+    span:nth-child(2) {
+        background-color: var(--electric);
+    }
+
+    span:nth-child(3) {
+        background-color: var(--grass);
+    }
 }
 
 nav {
@@ -591,9 +671,27 @@ button {
 }
 
 /* Narrow Phones */
-@media (max-width: 420px) {
+@media (max-width: 480px) {
+    header {
+        --step: 180px;
+    }
+
     h1 {
         font-size: 1.5rem;
+    }
+
+    .lens {
+        border-width: 3px;
+        height: 32px;
+        width: 32px;
+    }
+
+    .leds {
+        display: none;
+    }
+
+    .lid {
+        gap: 10px;
     }
 
     nav {

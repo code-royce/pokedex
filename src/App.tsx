@@ -30,7 +30,18 @@ function App() {
         // Basename keeps links working under /pokedex/ on GitHub Pages.
         <BrowserRouter basename={import.meta.env.BASE_URL}>
             <header>
-                <h1>Pokédex</h1>
+                {/* The Pokédex lid: a big lens, three lights and the name. */}
+                <div className="lid">
+                    <span className="lens" aria-hidden="true"></span>
+                    <div>
+                        <span className="leds" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </span>
+                        <h1>Pokédex</h1>
+                    </div>
+                </div>
 
                 {/* Site navigation. */}
                 <nav>
