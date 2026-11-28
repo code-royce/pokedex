@@ -222,6 +222,9 @@ const readTeam = (): number[] => JSON.parse(localStorage.getItem('team') ?? '[]'
 let team = readTeam();
 const listeners = new Set<() => void>();
 
+// Catches in this tab, so the lid's lights can blink on each one.
+let catches = 0;
+
 function saveTeam(next: number[]) {
     team = next;
     localStorage.setItem('team', JSON.stringify(next));
@@ -230,6 +233,7 @@ function saveTeam(next: number[]) {
 
 export function catchPokemon(id: number) {
     if (!team.includes(id) && team.length < TEAM_SIZE) {
+        catches += 1;
         saveTeam(team.concat(id));
     }
 }
@@ -256,4 +260,8 @@ function subscribe(listener: () => void) {
 
 export function useTeam(): number[] {
     return useSyncExternalStore(subscribe, () => team);
+}
+
+export function useCatches(): number {
+    return useSyncExternalStore(subscribe, () => catches);
 }

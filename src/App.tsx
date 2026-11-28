@@ -2,7 +2,7 @@ import { BrowserRouter, NavLink, Route, Routes, useNavigate } from 'react-router
 import DetailView from './pages/DetailView';
 import GalleryView from './pages/GalleryView';
 import ListView from './pages/ListView';
-import { generationRange, savedGeneration } from './pokemonAPI';
+import { generationRange, savedGeneration, useCatches } from './pokemonAPI';
 
 // Jump to a random Pokémon in the chosen generation.
 function SurpriseButton() {
@@ -26,6 +26,9 @@ function SurpriseButton() {
 }
 
 function App() {
+    // A new key restarts the blink on every catch.
+    const catches = useCatches();
+
     return (
         // Basename keeps links working under /pokedex/ on GitHub Pages.
         <BrowserRouter basename={import.meta.env.BASE_URL}>
@@ -34,7 +37,7 @@ function App() {
                 <div className="lid">
                     <span className="lens" aria-hidden="true"></span>
                     <div>
-                        <span className="leds" aria-hidden="true">
+                        <span key={catches} className={catches > 0 ? 'leds blink' : 'leds'} aria-hidden="true">
                             <span></span>
                             <span></span>
                             <span></span>

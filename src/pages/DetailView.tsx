@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { ABILITIES, TOTAL, UNOWN, dexNumber, evolutionLine, miniSprite, usePokemon, type Evolution, type Stat } from '../pokemonAPI';
+import { ABILITIES, TEAM_SIZE, TOTAL, UNOWN, catchPokemon, dexNumber, evolutionLine, miniSprite, releasePokemon, usePokemon, useTeam, type Evolution, type Stat } from '../pokemonAPI';
 import types from '../data/types.json';
 
 // Damage each attacking type does to each defending type. Missing means normal damage.
@@ -92,6 +92,18 @@ function DetailView() {
     const [shinyId, setShinyId] = useState<number | null>(null);
     const touchX = useRef(0);
 
+    // The catch animation plays only right after catching, not on every visit.
+    const team = useTeam();
+    const [caughtId, setCaughtId] = useState<number | null>(null);
+
+    // Moving to another Pokémon clears it, so coming back doesn't replay it.
+    // React allows setting state during render when it's to follow a changed value.
+    const [shownId, setShownId] = useState(id);
+    if (id !== shownId) {
+        setShownId(id);
+        setCaughtId(null);
+    }
+
     // Cycle through from beginning to end of the National Dex.
     const current = pokemon?.id ?? (Number(id) || 1);
     let prevId = current - 1;
@@ -139,6 +151,9 @@ function DetailView() {
     const shiny = shinyId === pokemon.id;
     const image = shiny ? pokemon.sprites.shiny : pokemon.sprites.artwork;
     const evolution = evolutionLine(pokemon.id);
+    const onTeam = team.includes(pokemon.id);
+    const justCaught = onTeam && caughtId === pokemon.id;
+    const teamFull = !onTeam && team.length >= TEAM_SIZE;
 
     // Strongest weaknesses first.
     const damage = damageFrom(pokemon.types);
@@ -150,6 +165,17 @@ function DetailView() {
         setShinyId(shiny ? null : pokemon.id);
         if (pokemon.cry) {
             new Audio(pokemon.cry).play();
+        }
+    };
+
+    // Catch, or tap again to let it go.
+    const handleCatchClick = () => {
+        if (onTeam) {
+            releasePokemon(pokemon.id);
+            setCaughtId(null);
+        } else {
+            catchPokemon(pokemon.id);
+            setCaughtId(pokemon.id);
         }
     };
 
@@ -182,7 +208,7 @@ function DetailView() {
                 ))}
             </ul>
 
-            <div className="stage">
+            <div className={justCaught ? 'stage just-caught' : 'stage'}>
                 <button className="sprite" onClick={handleImageClick} aria-label={`Play ${pokemon.name}'s cry and toggle shiny`}>
                     <img key={image} className={shiny ? 'shiny' : ''} src={image} alt={pokemon.name} />
                 </button>
@@ -190,6 +216,21 @@ function DetailView() {
                 <Link className="arrow next" to={`/pokemon/${nextId}`} aria-label="Next">❯</Link>
             </div>
             <p className="hint">{shiny ? '✦ Shiny' : 'Tap for its cry and shiny form'}</p>
+
+            {/* The ball sits open until caught, then shuts. */}
+            <button
+                className={`catch${onTeam ? ' caught' : ''}${justCaught ? ' just-caught' : ''}`}
+                aria-pressed={onTeam}
+                disabled={teamFull}
+                onClick={handleCatchClick}
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path className="ball-bottom" d="M2 12 A10 10 0 0 0 22 12 Z" />
+                    <path className="ball-top" d="M2 12 A10 10 0 0 1 22 12 Z" />
+                    <circle cx="12" cy="12" r="3" />
+                </svg>
+                {onTeam ? 'On your team' : teamFull ? `Team full (${TEAM_SIZE})` : 'Catch!'}
+            </button>
 
             {evolution && (
                 <div className="evolutions">
