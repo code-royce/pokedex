@@ -231,12 +231,20 @@ export function useScrollMemory(key: string, ready: boolean, box?: RefObject<HTM
             document.removeEventListener('load', restore, true);
             window.removeEventListener('wheel', stop);
             window.removeEventListener('touchstart', stop);
+            element.removeEventListener('scroll', onAway);
+        }
+        // Landing anywhere else, like a search jumping the lineup, counts as scrolling too.
+        function onAway() {
+            if (element.scrollLeft !== left || element.scrollTop !== top) {
+                stop();
+            }
         }
         if (navigationType === 'POP') {
             restore();
             document.addEventListener('load', restore, true);
             window.addEventListener('wheel', stop);
             window.addEventListener('touchstart', stop);
+            element.addEventListener('scroll', onAway);
         }
 
         // Save the spot on the way out.

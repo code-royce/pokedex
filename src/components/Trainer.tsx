@@ -5,6 +5,7 @@ export type Figure = 'cap' | 'ponytail' | 'beanie';
 interface Props {
     figure?: Figure;
     label: string;
+    pinned?: boolean;
     scale: number;
 }
 
@@ -43,9 +44,9 @@ const OUTFITS: Record<Figure, ReactNode> = {
 };
 
 // A trainer figure for scale, sized against the tallest in the lineup.
-function Trainer({ figure = 'cap', label, scale }: Props) {
+function Trainer({ figure = 'cap', label, pinned = false, scale }: Props) {
     return (
-        <div className="trainer" aria-hidden="true" style={{ '--scale': scale } as CSSProperties}>
+        <div className={pinned ? 'trainer pinned' : 'trainer'} aria-hidden="true" style={{ '--scale': scale } as CSSProperties}>
             <svg viewBox="0 4 60 128">
                 {OUTFITS[figure]}
 

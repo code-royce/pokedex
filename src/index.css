@@ -39,6 +39,7 @@
     --txt: var(--charcoal);
 
     --belt-height: 64px;
+    --controls-height: 200px;
     --header-height: 86px;
     --std-pad: 20px;
 }
@@ -371,6 +372,15 @@ button {
 }
 
 /* Gallery View */
+
+/* Stays docked under the header, so scrolling to the lineup doesn't hide it */
+.controls {
+    background-color: var(--bg);
+    position: sticky;
+    top: var(--header-height);
+    z-index: 4;
+}
+
 .type-filters {
     display: flex;
     flex-wrap: wrap;
@@ -483,7 +493,7 @@ button {
         transparent calc(var(--ground) + 2px)
     ) local;
     container-type: size;
-    height: calc(100dvh - var(--header-height) - var(--belt-space, 0px) - 2 * var(--std-pad));
+    height: calc(100dvh - var(--header-height) - var(--controls-height, 0px) - var(--belt-space, 0px) - 2 * var(--std-pad));
     overflow: auto;
 }
 
@@ -527,6 +537,17 @@ button {
         fill: color-mix(in srgb, var(--muted) 35%, var(--bg));
         height: calc(var(--scale) * var(--stage) * var(--zoom));
     }
+}
+
+/* Stays put at the left of the lineup, with a backdrop so families don't show through as they scroll past */
+.trainer.pinned {
+    align-self: stretch;
+    background: linear-gradient(to right, var(--bg) 80%, transparent);
+    justify-content: flex-end;
+    padding-right: 24px;
+    position: sticky;
+    left: 0;
+    z-index: 1;
 }
 
 .member {

@@ -70,54 +70,79 @@ function GalleryView() {
     const lineupIds = lines.flat(2);
     const tallest = Math.max(...lineupIds.map(id => drawnHeight(byId.get(id)!)));
 
+    // Typed in the lineup's search box.
+    const [search, setSearch] = useState('');
+
+    // Scrolls the lineup to the first match, without changing who's shown.
+    function findInLineup(name: string) {
+        setSearch(name);
+        const match = name && lineupIds.map(id => byId.get(id)!).find(pokemon => pokemon.name.toLowerCase().includes(name.toLowerCase()));
+        if (match) {
+            document.querySelector(`a[href$="/pokemon/${match.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+    }
+
     // Back returns to the same spot on the page.
     useScrollMemory('galleryScroll', pokemonList !== undefined);
 
     return (
         <div>
-            <GenerationPicker gen={gen} onChange={setGen} />
+            {/* Stays visible above the lineup, so scrolling down to it doesn't hide the generation and type filters. */}
+            <div className="controls">
+                <GenerationPicker gen={gen} onChange={setGen} />
 
-            <div className={showFilters ? 'type-filters open' : 'type-filters'}>
-                <button className="filters" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
-                    Filters{selectedTypes.length > 0 && ` (${selectedTypes.length})`}
-                </button>
-                {allTypes.map(type => (
-                    // Icon only until checked, then the name too.
-                    <label key={type} title={type} style={{ '--type': `var(--${type})` } as CSSProperties}>
-                        <input
-                            type="checkbox"
-                            aria-label={type}
-                            checked={selectedTypes.includes(type)}
-                            onChange={() => toggleType(type)}
-                        />
-                        <img src={`${import.meta.env.BASE_URL}types/${type}.svg`} alt="" />
-                        {selectedTypes.includes(type) && type}
-                    </label>
-                ))}
-                <Toggle className="match" label="Match" options={['Any type', 'All types']} value={matchAll} onChange={setMatchAll} />
-                <Toggle label="View" options={['Grid', 'Real sizes']} value={byLine} onChange={setByLine} />
-            </div>
-
-            {!pokemonList && <p>Loading...</p>}
-            {pokemonList && (
-                <div className="count">
-                    <p>
-                        {!byLine && `Showing ${shown.length} of ${genList.length}`}
-                        {byLine && lines.length > 0 && `${lines.length} full evolution lines, drawn to scale.`}
-                        {byLine && lines.length === 0 && 'No evolution lines match.'}
-                    </p>
-
-                    {/* Zoom sits next to the lineup it changes. */}
-                    {byLine && (
-                        <div className="choices" role="group" aria-label="Zoom">
-                            <span>Zoom</span>
-                            <button disabled={zoom === 1} aria-label="Zoom out" onClick={() => setZoom(zoom - 1)}>−</button>
-                            <span>{zoom}×</span>
-                            <button disabled={zoom === 4} aria-label="Zoom in" onClick={() => setZoom(zoom + 1)}>+</button>
-                        </div>
-                    )}
+                <div className={showFilters ? 'type-filters open' : 'type-filters'}>
+                    <button className="filters" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
+                        Filters{selectedTypes.length > 0 && ` (${selectedTypes.length})`}
+                    </button>
+                    {allTypes.map(type => (
+                        // Icon only until checked, then the name too.
+                        <label key={type} title={type} style={{ '--type': `var(--${type})` } as CSSProperties}>
+                            <input
+                                type="checkbox"
+                                aria-label={type}
+                                checked={selectedTypes.includes(type)}
+                                onChange={() => toggleType(type)}
+                            />
+                            <img src={`${import.meta.env.BASE_URL}types/${type}.svg`} alt="" />
+                            {selectedTypes.includes(type) && type}
+                        </label>
+                    ))}
+                    <Toggle className="match" label="Match" options={['Any type', 'All types']} value={matchAll} onChange={setMatchAll} />
+                    <Toggle label="View" options={['Grid', 'Real sizes']} value={byLine} onChange={setByLine} />
                 </div>
-            )}
+
+                {!pokemonList && <p>Loading...</p>}
+                {pokemonList && (
+                    <div className="count">
+                        <p>
+                            {!byLine && `Showing ${shown.length} of ${genList.length}`}
+                            {byLine && lines.length > 0 && `${lines.length} full evolution lines, drawn to scale.`}
+                            {byLine && lines.length === 0 && 'No evolution lines match.'}
+                        </p>
+
+                        {/* Finds a family in the lineup without hiding the rest, so you can still see it beside its neighbors. */}
+                        {byLine && (
+                            <input
+                                className="search"
+                                value={search}
+                                onChange={input => findInLineup(input.target.value)}
+                                placeholder="Find in the lineup"
+                            />
+                        )}
+
+                        {/* Zoom sits next to the lineup it changes. */}
+                        {byLine && (
+                            <div className="choices" role="group" aria-label="Zoom">
+                                <span>Zoom</span>
+                                <button disabled={zoom === 1} aria-label="Zoom out" onClick={() => setZoom(zoom - 1)}>−</button>
+                                <span>{zoom}×</span>
+                                <button disabled={zoom === 4} aria-label="Zoom in" onClick={() => setZoom(zoom + 1)}>+</button>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
 
             {!byLine && (
                 <div className="gallery">
@@ -136,10 +161,10 @@ function GalleryView() {
             {/* One lineup on shared ground, each sprite sized by its real height. */}
             {byLine && lines.length > 0 && (
                 <Lineup scrollKey="lineupScroll" zoom={zoom}>
-                    {lines.map((line, lineIndex) => (
+                    {/* Trainer kid Wade, 4′ 4″ (13.2 dm), pinned to the left edge while every family scrolls past him. */}
+                    <Trainer pinned label="Trainer kid Wade, 4′ 4″" scale={13.2 / tallest} />
+                    {lines.map(line => (
                         <Fragment key={line[0][0]}>
-                            {/* Trainer kid Wade, 4′ 4″ (13.2 dm), for scale before the first family and every 6th after. */}
-                            {lineIndex % 6 === 0 && <Trainer label="Trainer kid Wade, 4′ 4″" scale={13.2 / tallest} />}
                             <div className="family">
                                 {line.map((stage, i) => (
                                     <Fragment key={stage[0]}>
