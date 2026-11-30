@@ -4,7 +4,7 @@ A searchable, sortable Pokédex. It opens on the original 151, and every generat
 
 **Live:** https://code-royce.github.io/pokedex/
 
-![Gengar's detail page](docs/screenshot.png)
+![Butterfree's detail page](docs/screenshot.png)
 
 ## What's in it
 
