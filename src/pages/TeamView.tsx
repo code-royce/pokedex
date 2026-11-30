@@ -45,6 +45,10 @@ function TeamView() {
 
     const members = team.map(id => pokemonList.find(pokemon => pokemon.id === id)!);
 
+    // The first catch stands beside you, each later catch one slot further out, alternating sides.
+    const leftSide = members.filter((_, i) => i % 2 === 0).reverse();
+    const rightSide = members.filter((_, i) => i % 2 === 1);
+
     // You stand in the lineup at your real height. The data's heights are in decimeters.
     const trainerHeight = trainer.inches * 0.254;
     const tallest = Math.max(trainerHeight, ...members.map(drawnHeight));
@@ -89,9 +93,12 @@ function TeamView() {
                 </div>
             </div>
 
-            <Lineup scrollKey="teamLineupScroll" zoom={1}>
+            <Lineup scrollKey="teamLineupScroll" zoom={1} fit>
+                {leftSide.map(pokemon => (
+                    <Member key={pokemon.id} label={pokemon.name} pokemon={pokemon} tallest={tallest} />
+                ))}
                 <Trainer figure={trainer.figure} label={`You, ${feet}′ ${inches}″`} scale={trainerHeight / tallest} />
-                {members.map(pokemon => (
+                {rightSide.map(pokemon => (
                     <Member key={pokemon.id} label={pokemon.name} pokemon={pokemon} tallest={tallest} />
                 ))}
             </Lineup>

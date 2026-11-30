@@ -535,7 +535,7 @@ button {
 
     svg {
         fill: color-mix(in srgb, var(--muted) 35%, var(--bg));
-        height: calc(var(--scale) * var(--stage) * var(--zoom));
+        height: calc(var(--scale) * var(--stage) * var(--zoom) * var(--fit, 1));
     }
 }
 
@@ -555,7 +555,7 @@ button {
 
     /* Scale the Pokémon, not the image around it, and trim the empty space above and below */
     img {
-        --size: calc(var(--scale) * var(--stage) * var(--zoom) / var(--figure-height));
+        --size: calc(var(--scale) * var(--stage) * var(--zoom) * var(--fit, 1) / var(--figure-height));
         height: var(--size);
         image-rendering: pixelated;
         margin-bottom: calc(var(--size) * var(--figure-bottom) * -1);
