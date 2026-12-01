@@ -227,18 +227,18 @@ export function useScrollMemory(key: string, ready: boolean, box?: RefObject<HTM
         // Images load late and grow the page, so put it back after each one until the user scrolls.
         const [left, top] = JSON.parse(sessionStorage.getItem(key) ?? '[0, 0]');
         const restore = () => element.scrollTo(left, top);
-        function stop() {
+        const stop = () => {
             document.removeEventListener('load', restore, true);
             window.removeEventListener('wheel', stop);
             window.removeEventListener('touchstart', stop);
             element.removeEventListener('scroll', onAway);
-        }
+        };
         // Landing anywhere else, like a search jumping the lineup, counts as scrolling too.
-        function onAway() {
+        const onAway = () => {
             if (element.scrollLeft !== left || element.scrollTop !== top) {
                 stop();
             }
-        }
+        };
         if (navigationType === 'POP') {
             restore();
             document.addEventListener('load', restore, true);
